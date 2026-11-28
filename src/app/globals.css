@@ -5616,6 +5616,16 @@ html[data-ui-style="2"][data-ui-palette="clinical-blue"] .drapp-consulta-shell .
   color: #475569;
 }
 
+.drflow-geriatrics-admit {
+  border-color: var(--color-emerald-300);
+  background-color: var(--color-emerald-50);
+  color: var(--color-emerald-900);
+}
+
+.drflow-geriatrics-admit:hover {
+  background-color: var(--color-emerald-100);
+}
+
 .drflow-geriatrics-admit:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;

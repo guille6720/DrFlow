@@ -69,7 +69,7 @@ export function AddPatientToGeriatricsButton({
       prefetch
       title="Ingresar como residente sin sacarlo de Clínica. Conserva toda la historia clínica."
       className={cn(
-        "drflow-geriatrics-admit inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 font-semibold text-emerald-900 hover:bg-emerald-100",
+        "drflow-geriatrics-admit inline-flex items-center gap-1.5 rounded-lg border px-3 font-semibold",
         compact ? "py-1.5 text-xs" : "py-2 text-sm",
         className
       )}
