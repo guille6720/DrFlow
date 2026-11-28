@@ -20,7 +20,7 @@ import { UserAccountModal } from "./user-account-modal";
 interface HeaderProps {
   title: string;
   subtitle?: string;
-  /** Extra identity facts shown to the right of the title (e.g. patient DOB). */
+  /** Extra identity facts shown below the title (e.g. patient DOB). */
   meta?: ReactNode;
   /** Links page main landmark to the visible page title (WCAG 2.4.6). */
   titleId?: string;
@@ -57,28 +57,38 @@ export function Header({
       className={cn(
         "drflow-ui-header border-b px-4 py-2.5 backdrop-blur-sm sm:px-6",
         shellDark ? "drflow-ui-header-dark" : "drflow-ui-header-light",
-        sidebarHidden ? "lg:pl-6" : "lg:pl-72"
+        !meta && (sidebarHidden ? "lg:pl-6" : "lg:pl-72")
       )}
     >
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="pl-12 lg:pl-0">
+      <div className={meta
+        ? "flex min-w-0 flex-wrap items-start justify-between gap-x-6 gap-y-3"
+        : "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"}>
+        <div className={cn("pl-12 lg:pl-0", meta && "min-w-0 flex-auto basis-96")}>
           <h1
             id={titleId}
             className={cn(
               "text-lg font-bold tracking-tight sm:text-xl",
-              shellDark ? "text-slate-50" : "text-slate-900"
+              shellDark ? "text-slate-50" : "text-slate-900",
+              meta && "[overflow-wrap:anywhere]"
             )}
           >
             {title}
           </h1>
           {subtitle && (
-            <p className={cn("mt-0.5 text-sm", shellDark ? "text-slate-300" : "text-slate-500")}>
+            <p className={cn(
+              "mt-0.5 text-sm",
+              shellDark ? "text-slate-300" : "text-slate-500",
+              meta && "[overflow-wrap:anywhere]"
+            )}>
               {subtitle}
             </p>
           )}
+          {meta && <div className="mt-2">{meta}</div>}
         </div>
-        {meta ? <div className="min-w-0 flex-1 pl-12 sm:pl-4 lg:pl-0">{meta}</div> : null}
-        <div className="flex flex-wrap items-center gap-3 sm:ml-auto">
+        <div className={cn(
+          "flex flex-wrap items-center gap-3",
+          meta ? "min-w-0 max-w-full sm:max-w-[34rem] [&>select]:max-w-full" : "sm:ml-auto"
+        )}>
           {showAppearance && (
             <button
               type="button"

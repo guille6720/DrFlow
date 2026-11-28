@@ -23,7 +23,7 @@ export function PatientHeaderIdentity({ birthDate, insuranceNumber, insurancePro
   const affiliate = insuranceNumber?.trim() || "—";
 
   return (
-    <dl className="flex flex-wrap items-end gap-x-6 gap-y-1 text-sm">
+    <dl className="flex flex-wrap items-start gap-x-6 gap-y-1 text-sm [overflow-wrap:anywhere]">
       <div>
         <dt className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted,#64748b)]">
           Nacimiento
