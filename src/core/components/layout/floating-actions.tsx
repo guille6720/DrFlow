@@ -2,7 +2,6 @@
 
 import {
   Calendar,
-  ClipboardList,
   Pill,
   Plus,
   Stethoscope,
@@ -20,11 +19,7 @@ import { FEATURES } from "@/core/entitlements/features";
 import { cn } from "@/shared/utils/cn";
 
 import { useFeatureFlag } from "@/features/plugins/components/plugins/clinic-features-provider";
-
-import {
-  parsePatientIdFromPath,
-  patientWorkflowHref,
-} from "@/lib/utils/clinical-workflow-context";
+import { parsePatientIdFromPath } from "@/lib/utils/clinical-workflow-context";
 
 type FabAction = {
   href: string;
@@ -60,46 +55,19 @@ const globalActions: FabAction[] = [
   },
 ];
 
-function patientActions(patientId: string): FabAction[] {
-  return [
-    {
-      href: patientWorkflowHref(patientId, "soap"),
-      label: "Nueva SOAP",
-      icon: Stethoscope,
-      color: "drflow-accent-fill",
-    },
-    {
-      href: patientWorkflowHref(patientId, "prescription"),
-      label: "Nueva receta",
-      icon: Pill,
-      color: "drflow-accent-fill-secondary",
-    },
-    {
-      href: patientWorkflowHref(patientId, "order"),
-      label: "Nueva orden",
-      icon: ClipboardList,
-      color: "drflow-accent-fill",
-    },
-  ];
-}
-
 export function FloatingActions() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const enabled = useFeatureFlag("floating_actions");
   const copilotFabVisible = useCopilotFabVisible();
   const canUsePharmacology = useCanUseFeature(FEATURES.PHARMACOLOGY);
-  const patientId = parsePatientIdFromPath(pathname);
-  const actions = patientId
-    ? patientActions(patientId)
-    : globalActions.filter(
-        (action) =>
-          action.href !== "/herramientas/farmacologia" || canUsePharmacology
-      );
-
-  if (!enabled || pathname === "/dashboard") {
+  if (!enabled || pathname === "/dashboard" || parsePatientIdFromPath(pathname)) {
     return null;
   }
+
+  const actions = globalActions.filter(
+    (action) => action.href !== "/herramientas/farmacologia" || canUsePharmacology
+  );
 
   return (
     <div
@@ -110,22 +78,26 @@ export function FloatingActions() {
     >
       {open && (
         <div className="flex flex-col items-end gap-2">
-          {actions.map((action, i) => (
-            <Link
-              key={action.href}
-              href={action.href}
-              prefetch
-              onClick={() => setOpen(false)}
-              className={cn(
-                "animate-fab-in flex items-center gap-2 rounded-full py-2 pl-3 pr-4 text-sm font-medium text-white shadow-lg",
-                action.color
-              )}
-              style={{ animationDelay: `${i * 40}ms` }}
-            >
-              <action.icon className="h-4 w-4" />
-              {action.label}
-            </Link>
-          ))}
+          {actions.map((action, i) => {
+            const className = cn(
+              "animate-fab-in flex items-center gap-2 rounded-full py-2 pl-3 pr-4 text-sm font-medium text-white shadow-lg",
+              action.color
+            );
+            const style = { animationDelay: `${i * 40}ms` };
+            return (
+              <Link
+                key={action.href}
+                href={action.href}
+                prefetch
+                onClick={() => setOpen(false)}
+                className={className}
+                style={style}
+              >
+                <action.icon className="h-4 w-4" />
+                {action.label}
+              </Link>
+            );
+          })}
         </div>
       )}
 

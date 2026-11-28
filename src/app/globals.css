@@ -5616,6 +5616,21 @@ html[data-ui-style="2"][data-ui-palette="clinical-blue"] .drapp-consulta-shell .
   color: #475569;
 }
 
+.drflow-geriatrics-admit:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+html[data-clinical-dark="1"] a.drflow-geriatrics-admit {
+  border-color: #56bfa3;
+  background-color: #123b3b;
+  color: #d1fae5;
+}
+
+html[data-clinical-dark="1"] a.drflow-geriatrics-admit:hover {
+  background-color: #1d5050;
+}
+
 .drflow-ehr-shell .drflow-clinical-combobox-hint {
   color: #64748b;
 }
