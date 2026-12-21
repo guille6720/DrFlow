@@ -37,8 +37,7 @@ export class DashboardClientErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200"
-              // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa para salir del estado de error
-              onClick={() => window.location.assign("/login")}
+              onClick={() => window.location.assign(new URL("/login", window.location.origin))}
             >
               Ir al login
             </button>
