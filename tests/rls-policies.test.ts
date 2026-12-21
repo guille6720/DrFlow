@@ -16,13 +16,43 @@ function loadAllMigrationSql(): string {
     .join("\n");
 }
 
+/**
+ * Tables whose RLS is enabled via dynamic SQL inside a DO block, e.g.
+ *   FOREACH t IN ARRAY ARRAY['a','b'] LOOP
+ *     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
+ * (see 159_geriatrics_module.sql). Only arrays whose loop body actually
+ * enables RLS count.
+ */
+function tablesWithDynamicRls(sql: string): Set<string> {
+  const found = new Set<string>();
+  const loopPattern =
+    /FOREACH\s+\w+\s+IN\s+ARRAY\s+ARRAY\s*\[([\s\S]*?)\]\s*LOOP([\s\S]*?)END\s+LOOP/gi;
+  for (const match of sql.matchAll(loopPattern)) {
+    const [, arrayBody, loopBody] = match;
+    if (!/ALTER\s+TABLE\s+(?:public\.)?%I\s+ENABLE\s+ROW\s+LEVEL\s+SECURITY/i.test(loopBody)) {
+      continue;
+    }
+    for (const name of arrayBody.matchAll(/'([a-z0-9_]+)'/gi)) {
+      found.add(name[1]);
+    }
+  }
+  return found;
+}
+
 describe("RLS policy manifest (static audit)", () => {
   const sql = loadAllMigrationSql();
+  const dynamicRlsTables = tablesWithDynamicRls(sql);
+
+  it("detects RLS enabled through dynamic FOREACH loops", () => {
+    expect(dynamicRlsTables.has("geriatrics_residents")).toBe(true);
+  });
 
   it("enables RLS on every clinic-scoped table in the manifest", () => {
     const missing: string[] = [];
 
     for (const table of TABLES_REQUIRING_RLS) {
+      if (dynamicRlsTables.has(table)) continue;
+
       const enablePattern = new RegExp(
         `ALTER\\s+TABLE\\s+(?:public\\.)?${table}\\s+ENABLE\\s+ROW\\s+LEVEL\\s+SECURITY`,
         "i"

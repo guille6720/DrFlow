@@ -179,7 +179,7 @@ describe("batchPatientConsultationCountsDetailed", () => {
     expect(counts.get("p1")).toBe(2);
   });
 
-  it("dedupes multiple records on the same calendar day", async () => {
+  it("counts each same-day evolution as its own consultation", async () => {
     const supabase = {
       from: mockClinicalRecordsFrom({
         clinical_records: {
@@ -239,7 +239,8 @@ describe("batchPatientConsultationCountsDetailed", () => {
       "p1",
     ]);
 
-    expect(consultationCounts.get("p1")).toBe(1);
+    // Dos evoluciones el mismo día cuentan como dos consultas (misma regla que la HC).
+    expect(consultationCounts.get("p1")).toBe(2);
     expect(recordCounts.get("p1")).toBe(2);
   });
 

@@ -19,6 +19,7 @@ import { FEATURES } from "@/core/entitlements/features";
 import { cn } from "@/shared/utils/cn";
 
 import { useFeatureFlag } from "@/features/plugins/components/plugins/clinic-features-provider";
+
 import { parsePatientIdFromPath } from "@/lib/utils/clinical-workflow-context";
 
 type FabAction = {

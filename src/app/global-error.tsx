@@ -57,6 +57,7 @@ export default function GlobalError({
           </button>
           <button
             type="button"
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa para salir del estado de error
             onClick={() => window.location.assign("/login")}
             style={{
               padding: "0.5rem 1rem",

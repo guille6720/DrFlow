@@ -22,8 +22,9 @@ describe("parsePatientIdFromPath", () => {
 
 describe("patientWorkflowHref", () => {
   it("builds deep links for clinical actions", () => {
-    expect(patientWorkflowHref("p1", "soap")).toContain("/pacientes/p1");
-    expect(patientWorkflowHref("p1", "soap")).toContain("tab=soap");
+    // SOAP nueva abre la sesión de Consultas con el paciente preseleccionado.
+    expect(patientWorkflowHref("p1", "soap")).toContain("/consultas");
+    expect(patientWorkflowHref("p1", "soap")).toContain("patient=p1");
     expect(patientWorkflowHref("p1", "soap")).toContain("action=nueva");
     expect(patientWorkflowHref("p1", "prescription")).toContain("tab=recetas");
     expect(patientWorkflowHref("p1", "order")).toContain("tab=ordenes");

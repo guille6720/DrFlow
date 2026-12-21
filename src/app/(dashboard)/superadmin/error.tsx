@@ -33,6 +33,7 @@ export default function SuperadminError({
         <Button type="button" onClick={() => reset()}>
           Reintentar
         </Button>
+        {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa para salir del estado de error */}
         <Button type="button" variant="outline" onClick={() => window.location.assign("/superadmin/clinics")}>
           Ir a Clínicas
         </Button>

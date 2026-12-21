@@ -28,6 +28,7 @@ export default function DashboardError({
         <Button type="button" onClick={() => reset()}>
           Reintentar
         </Button>
+        {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa para salir del estado de error */}
         <Button type="button" variant="outline" onClick={() => window.location.assign("/login")}>
           Ir al login
         </Button>
