@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Trash2 } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import type { PatientEhrTreatmentRow } from "@/features/pacientes/utils/patient-ehr-model";
@@ -10,11 +10,15 @@ import {
   appendPrescriptionMedication,
   emptyPrescriptionMedication,
 } from "@/features/recetas/components/recetas/prescription-form-utils";
-import {
-  mergeVademecumIntoMedication,
-  PrescriptionMedicationLineFields,
-} from "@/features/recetas/components/recetas/prescription-medication-line-fields";
 import { PrescriptionMedicationSearch } from "@/features/recetas/components/recetas/prescription-medication-search";
+import { PrescriptionSinglePageHeader } from "@/features/recetas/components/recetas/prescription-single-page-header";
+import { PrescriptionSinglePageMedications } from "@/features/recetas/components/recetas/prescription-single-page-medications";
+import {
+  type CopyMode,
+  type PageSize,
+  PrescriptionSinglePageOptions,
+} from "@/features/recetas/components/recetas/prescription-single-page-options";
+import type { PrescriptionWizardProfessional } from "@/features/recetas/components/recetas/prescription-wizard-shared";
 import {
   type PrescriptionWizardPatient,
   usePrescriptionWizard,
@@ -22,25 +26,8 @@ import {
 import type { CoverageRuleOverridesMap } from "@/features/recetas/utils/coverage-rules-admin";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { insuranceNumberLabel, isPamiCoverage } from "@/lib/constants/coverages";
-import { getProfessionalDisplayName } from "@/lib/utils/professional";
 import type { PrescriptionMedication } from "@/types/prescription";
-
-interface Professional {
-  id: string;
-  license_number?: string | null;
-  license_national?: string | null;
-  license_provincial?: string | null;
-  display_name?: string | null;
-  profiles?: { full_name: string } | null;
-  specialties?: { name: string } | { name: string }[] | null;
-}
-
-type CopyMode = "none" | "duplicate" | "triplicate";
-type PageSize = "A4" | "A5";
 
 export type PrescriptionSinglePageFormProps = {
   patientId: string;
@@ -55,30 +42,13 @@ export type PrescriptionSinglePageFormProps = {
   cie10Default?: string;
   notesDefault?: string;
   hceTreatments?: PatientEhrTreatmentRow[];
-  professionals: Professional[];
+  professionals: PrescriptionWizardProfessional[];
   defaultProfessionalId?: string;
   initialMedications?: PrescriptionMedication[];
   onSuccess?: () => void;
   onCancel?: () => void;
   coverageRuleOverrides?: CoverageRuleOverridesMap | null;
 };
-
-function specialtyLabel(
-  specialties: Professional["specialties"]
-): string | null {
-  if (!specialties) return null;
-  if (Array.isArray(specialties)) return specialties[0]?.name ?? null;
-  return specialties.name ?? null;
-}
-
-function professionalLicense(professional: Professional): string {
-  return (
-    professional.license_number?.trim() ||
-    professional.license_national?.trim() ||
-    professional.license_provincial?.trim() ||
-    ""
-  );
-}
 
 function formatDisplayDate(date: Date): string {
   return date.toLocaleDateString("es-AR");
@@ -89,59 +59,6 @@ function toInputDateValue(date: Date): string {
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
-}
-
-function OptionToggle({
-  checked,
-  onChange,
-  label,
-  description,
-}: {
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  label: string;
-  description?: string;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900">
-      <input
-        type="checkbox"
-        className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <span>
-        {label}
-        {description ? (
-          <span className="mt-0.5 block text-xs font-normal text-slate-500">{description}</span>
-        ) : null}
-      </span>
-    </label>
-  );
-}
-
-function CopyPill({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={
-        active
-          ? "rounded-full border border-teal-600 bg-teal-600 px-4 py-1.5 text-sm font-medium text-white"
-          : "rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-      }
-    >
-      {children}
-    </button>
-  );
 }
 
 export function PrescriptionSinglePageForm({
@@ -185,13 +102,7 @@ export function PrescriptionSinglePageForm({
   });
 
   const {
-    professionalId,
-    setProfessionalId,
     setPrescriptionType,
-    insuranceNumber,
-    setInsuranceNumber,
-    insurancePlan,
-    setInsurancePlan,
     setNotes,
     diagnosisText,
     setDiagnosisText,
@@ -199,23 +110,18 @@ export function PrescriptionSinglePageForm({
     setCie10,
     medications,
     setMedications,
-    updateMed,
     error,
     loading,
     setDisclaimerAccepted,
     setConfirmIssue,
     handleSubmit,
     validateStep,
-    selectedProfessional,
-    effectiveMedicationSearch,
-    effectivePatientInsurance,
     reuseNotice,
   } = wizard;
 
   const [prescriptionDate, setPrescriptionDate] = useState(() => toInputDateValue(new Date()));
   const [indications, setIndications] = useState(notesDefault);
   const [comments, setComments] = useState("");
-  const [editPatient, setEditPatient] = useState(false);
   const [handwrittenSignature, setHandwrittenSignature] = useState(true);
   const [digitalSignature, setDigitalSignature] = useState(false);
   const [includeLogo, setIncludeLogo] = useState(true);
@@ -224,8 +130,6 @@ export function PrescriptionSinglePageForm({
   const [hivFlag, setHivFlag] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const patientDisplay = patient ? `${patient.last_name}, ${patient.first_name}` : "—";
-  const affiliateLabel = insuranceNumberLabel(effectivePatientInsurance || null);
   const filledMedications = medications.filter((m) => m.generic_name.trim());
   const existingGenericNames = filledMedications.map((m) => m.generic_name.trim());
 
@@ -299,86 +203,14 @@ export function PrescriptionSinglePageForm({
         </p>
       ) : null}
 
-      <header className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="min-w-[180px] flex-1">
-            <p className="text-base font-semibold text-slate-900">
-              {selectedProfessional ? getProfessionalDisplayName(selectedProfessional) : "Profesional"}
-            </p>
-            <p className="text-sm text-slate-600">
-              Especialidad: {selectedProfessional ? specialtyLabel(selectedProfessional.specialties) ?? "—" : "—"}
-            </p>
-          </div>
-          <div className="min-w-[160px] flex-1">
-            <label className="mb-1 block text-xs font-medium text-slate-500">Licencia</label>
-            <div className="relative">
-              <Select
-                value={professionalId}
-                onChange={(e) => setProfessionalId(e.target.value)}
-                options={professionals.map((p) => ({
-                  value: p.id,
-                  label: professionalLicense(p)
-                    ? `MN ${professionalLicense(p)}`
-                    : getProfessionalDisplayName(p),
-                }))}
-                placeholder="Seleccionar"
-              />
-            </div>
-          </div>
-          <div className="min-w-[180px] flex-1 text-sm text-slate-600">
-            <span className="font-medium text-slate-700">Dirección:</span>{" "}
-            {clinic?.address?.trim() || "—"}
-          </div>
-        </div>
-      </header>
-
-      <section className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1 space-y-1 text-sm">
-            <p className="text-base font-semibold lowercase text-slate-900">{patientDisplay}</p>
-            <p className="text-slate-700">
-              <span className="font-medium">DNI:</span> {patient?.document_number ?? "—"}
-            </p>
-            <p className="text-slate-700">
-              <span className="font-medium">Cobertura:</span>{" "}
-              {effectivePatientInsurance || "Particular"}
-              {insuranceNumber ? ` #${insuranceNumber}` : ""}
-            </p>
-            <p className="text-slate-700">
-              <span className="font-medium">Dirección:</span> {patientAddress?.trim() || "—"}
-            </p>
-            {patientPhone ? (
-              <p className="text-slate-700">
-                <span className="font-medium">Teléfono:</span> {patientPhone}
-              </p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            className="shrink-0 text-sm font-semibold text-blue-600 hover:text-blue-700"
-            onClick={() => setEditPatient((v) => !v)}
-          >
-            {editPatient ? "Listo" : "Editar"}
-          </button>
-        </div>
-        {editPatient ? (
-          <div className="mt-3 grid gap-3 border-t border-slate-200 pt-3 sm:grid-cols-2">
-            <Input
-              label={affiliateLabel}
-              value={insuranceNumber}
-              onChange={(e) => setInsuranceNumber(e.target.value)}
-            />
-            <Input
-              label="Plan"
-              value={insurancePlan}
-              onChange={(e) => setInsurancePlan(e.target.value)}
-            />
-          </div>
-        ) : null}
-        {isPamiCoverage(effectivePatientInsurance) ? (
-          <p className="mt-2 text-xs font-medium text-teal-800">Cobertura PAMI detectada</p>
-        ) : null}
-      </section>
+      <PrescriptionSinglePageHeader
+        wizard={wizard}
+        professionals={professionals}
+        clinic={clinic}
+        patient={patient}
+        patientAddress={patientAddress}
+        patientPhone={patientPhone}
+      />
 
       <PrescriptionAllergyBanner allergiesText={patientAllergies} medications={medications} />
 
@@ -418,43 +250,7 @@ export function PrescriptionSinglePageForm({
         />
       </div>
 
-      {filledMedications.length > 0 ? (
-        <div className="space-y-3">
-          {medications.map((med, index) =>
-            med.generic_name.trim() ? (
-              <div
-                key={`${med.generic_name}-${index}`}
-                className="rounded-xl border border-slate-200 bg-white p-4"
-              >
-                <div className="mb-3 flex items-start justify-between gap-2">
-                  <p className="text-sm font-semibold text-slate-900">
-                    {index + 1}. {med.generic_name}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => removeMedication(index)}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-red-600"
-                    aria-label="Quitar medicamento"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-                <PrescriptionMedicationLineFields
-                  med={med}
-                  index={index}
-                  medicationSearch={effectiveMedicationSearch}
-                  updateMed={updateMed}
-                  applyVademecum={(i, item) => {
-                    setMedications((prev) =>
-                      prev.map((m, idx) => (idx === i ? mergeVademecumIntoMedication(m, item) : m))
-                    );
-                  }}
-                />
-              </div>
-            ) : null
-          )}
-        </div>
-      ) : null}
+      <PrescriptionSinglePageMedications wizard={wizard} removeMedication={removeMedication} />
 
       <Textarea
         label="Indicaciones (opcional)"
@@ -472,51 +268,20 @@ export function PrescriptionSinglePageForm({
         onChange={(e) => setComments(e.target.value)}
       />
 
-      <div className="space-y-2">
-        <OptionToggle
-          checked={handwrittenSignature}
-          onChange={setHandwrittenSignature}
-          label="Firma manuscrita"
-        />
-        <OptionToggle
-          checked={digitalSignature}
-          onChange={setDigitalSignature}
-          label="Adjuntar firma digital (opcional)"
-        />
-        <OptionToggle
-          checked={includeLogo}
-          onChange={setIncludeLogo}
-          label="Incluir logo"
-        />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <CopyPill active={copyMode === "none"} onClick={() => applyCopyMode("none")}>
-          Sin copia
-        </CopyPill>
-        <CopyPill active={copyMode === "duplicate"} onClick={() => applyCopyMode("duplicate")}>
-          Duplicado
-        </CopyPill>
-        <CopyPill active={copyMode === "triplicate"} onClick={() => applyCopyMode("triplicate")}>
-          Triplicado
-        </CopyPill>
-        <span className="mx-1 hidden h-6 w-px bg-slate-300 sm:inline-block" aria-hidden />
-        <CopyPill active={pageSize === "A4"} onClick={() => setPageSize("A4")}>
-          A4
-        </CopyPill>
-        <CopyPill active={pageSize === "A5"} onClick={() => setPageSize("A5")}>
-          A5
-        </CopyPill>
-        <label className="ml-1 inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700">
-          <input
-            type="checkbox"
-            className="h-4 w-4 rounded border-slate-300"
-            checked={hivFlag}
-            onChange={(e) => setHivFlag(e.target.checked)}
-          />
-          HIV
-        </label>
-      </div>
+      <PrescriptionSinglePageOptions
+        handwrittenSignature={handwrittenSignature}
+        setHandwrittenSignature={setHandwrittenSignature}
+        digitalSignature={digitalSignature}
+        setDigitalSignature={setDigitalSignature}
+        includeLogo={includeLogo}
+        setIncludeLogo={setIncludeLogo}
+        copyMode={copyMode}
+        applyCopyMode={applyCopyMode}
+        pageSize={pageSize}
+        setPageSize={setPageSize}
+        hivFlag={hivFlag}
+        setHivFlag={setHivFlag}
+      />
 
       {(submitError || error) && (
         <p className="text-sm font-medium text-red-600" role="alert">
