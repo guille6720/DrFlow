@@ -44,7 +44,7 @@ export function PlansPricingSection({
     <section id="planes" className={className}>
       {showHeading ? (
         <div className="text-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-teal-600">
+          <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">
             Planes y precios
           </p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">

@@ -8,7 +8,7 @@
  *   node scripts/phase7-load-preflight.mjs --base-url=https://...
  */
 import { spawnSync } from "node:child_process";
-import { existsSync,mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { loadEnv, readArg } from "./_env.mjs";

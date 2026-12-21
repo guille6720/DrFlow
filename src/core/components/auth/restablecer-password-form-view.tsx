@@ -36,7 +36,7 @@ export function RestablecerPasswordFormView() {
         </div>
       </div>
 
-      <div className="flex flex-1 items-center justify-center bg-gradient-to-br from-blue-50/50 to-white p-6">
+      <div className="flex flex-1 items-center justify-center drflow-auth-main bg-gradient-to-br from-blue-50/50 to-white p-6">
         <div className="w-full max-w-md">
           <h2 className="text-2xl font-bold text-slate-900">Restablecer contraseña</h2>
 

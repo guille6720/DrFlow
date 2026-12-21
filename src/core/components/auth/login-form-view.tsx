@@ -36,7 +36,7 @@ export function LoginFormView() {
     <div className="flex min-h-screen">
       <LoginBrandPanel />
 
-      <main id="main-content" className="flex flex-1 items-center justify-center bg-gradient-to-br from-blue-50/50 to-white p-6">
+      <main id="main-content" className="flex flex-1 items-center justify-center drflow-auth-main bg-gradient-to-br from-blue-50/50 to-white p-6">
         <div className="w-full max-w-md">
           <div className="mb-8 flex justify-center lg:hidden">
             <DrFlowLogo size="lg" href="/" centered />
