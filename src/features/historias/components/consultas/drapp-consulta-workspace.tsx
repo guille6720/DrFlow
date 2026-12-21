@@ -1,16 +1,13 @@
 "use client";
 
-import { CalendarDays, CheckCircle2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CLINICAL_RESEARCH_PROTOCOLS_FLAG } from "@/core/compliance/clinical-research-ai";
 import { toast } from "@/core/notifications/toast";
 
-import { cn } from "@/shared/utils/cn";
-
-import { archiveClinicalRecord } from "@/features/historias/actions/clinical-records";
-import { DrappActionLink } from "@/features/historias/components/consultas/drapp-action-link";
+import { DrappComposerToolbar } from "@/features/historias/components/consultas/drapp-composer-toolbar";
 import { DrappConsultaFullModal } from "@/features/historias/components/consultas/drapp-consulta-full-modal";
+import { DrappEvolutionEditor } from "@/features/historias/components/consultas/drapp-evolution-editor";
 import { DrappHistorySidebar } from "@/features/historias/components/consultas/drapp-history-sidebar";
 import { DrappQuickPanelOverlay } from "@/features/historias/components/consultas/drapp-quick-panel-overlay";
 import { DrappVitalsHistory } from "@/features/historias/components/consultas/drapp-vitals-history";
@@ -28,21 +25,10 @@ import type { PatientEhrViewProps } from "@/features/historias/components/histor
 import {
   patientEhrEvolutionBody,
 } from "@/features/historias/components/historias/patient-ehr-utils";
+import { useDrappQuickSave } from "@/features/historias/hooks/use-drapp-quick-save";
+import { useDrappRecordActions } from "@/features/historias/hooks/use-drapp-record-actions";
 import { useNuevaConsultaForm } from "@/features/historias/hooks/use-nueva-consulta-form";
-import type { ClinicalDiagnosisEntry } from "@/features/historias/utils/clinical-structured-entries";
-import type { ClinicalTreatmentEntry } from "@/features/historias/utils/clinical-structured-entries";
-import {
-  type QuickClinicalSaveContext,
-  saveFullConsultation,
-  saveQuickDiagnosis,
-  saveQuickTreatment,
-  saveQuickVitals,
-} from "@/features/historias/utils/create-quick-clinical-entry";
-import {
-  formatVitalsForEvolution,
-  type VitalsFormValues,
-} from "@/features/historias/utils/vitals-form";
-import { uploadPatientClinicalDocument } from "@/features/pacientes/actions/patient-attachments";
+import { buildSavedEvolutionEntry } from "@/features/historias/utils/drapp-saved-record";
 import type { PatientChartProfessional } from "@/features/pacientes/components/pacientes/patient-chart-view-types";
 import type { PatientEhrClinicalRecordsPagination } from "@/features/pacientes/server/load-patient-ehr-data";
 import type {
@@ -51,11 +37,9 @@ import type {
 } from "@/features/pacientes/utils/patient-ehr-model";
 import { useFeatureFlag } from "@/features/plugins/components/plugins/clinic-features-provider";
 
-import { Textarea } from "@/components/ui/textarea";
 import { EHR_NEW_CONSULT_FORM_ID } from "@/lib/utils/clinical-history-filename";
 import { getProfessionalDisplayName } from "@/lib/utils/professional";
 import type { Patient } from "@/types/database";
-import type { PrescriptionMedication } from "@/types/prescription";
 
 type Template = {
   id: string;
@@ -83,17 +67,6 @@ type Props = PatientEhrViewProps & {
   /** Registers a flush callback used before leaving to Historia clínica. */
   onRegisterFlushBeforeLeave?: (flush: () => Promise<boolean>) => void;
 };
-
-function formatConsultationDateLabel(value: string): string {
-  if (!value) return "";
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString("es-AR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-}
 
 function DrappConsultaWorkspaceInner({
   patient,
@@ -137,11 +110,7 @@ function DrappConsultaWorkspaceInner({
   } = usePatientEhrStateContext();
 
   const [sidebarSearch, setSidebarSearch] = useState("");
-  const [quickSaving, setQuickSaving] = useState(false);
-  const [archivingRecord, setArchivingRecord] = useState(false);
-  const [deletingRecordId, setDeletingRecordId] = useState<string | null>(null);
   const [fullModalOpen, setFullModalOpen] = useState(false);
-  const [uploadingFile, setUploadingFile] = useState(false);
   const [lastSavedRecordId, setLastSavedRecordId] = useState<string | null>(null);
   /** DX/TX of this visit only — never preload the patient's historical tables. */
   const [composerDiagnosisRows, setComposerDiagnosisRows] = useState<PatientEhrDiagnosisRow[]>([]);
@@ -149,7 +118,6 @@ function DrappConsultaWorkspaceInner({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const evolutionRef = useRef<HTMLTextAreaElement>(null);
   const dateInputRef = useRef<HTMLInputElement>(null);
-  const quickSaveLock = useRef(false);
 
   const { openPanel, setDirty, requestOpen, closePanel, markCleanAndClose } =
     useDrappQuickPanel("evolucion");
@@ -190,37 +158,12 @@ function DrappConsultaWorkspaceInner({
       appointmentId: appointmentId ?? undefined,
       professionalId: professionalId ?? defaultProfessionalId ?? undefined,
       onSaved: (recordId, silent, meta) => {
-        const createdAt = meta?.consultationAtIso ?? new Date().toISOString();
-        const snap = meta?.snapshot;
+        const { createdAt, patch, consultation } = buildSavedEvolutionEntry(recordId, meta);
         setSelectedId(recordId);
         setActiveRecordId(recordId);
         setDayPrintAnchorIso(createdAt);
-        patchClinicalRecord(recordId, {
-          created_at: createdAt,
-          chief_complaint: snap?.chief_complaint ?? "",
-          evolution: snap?.evolution ?? "",
-          diagnosis: snap?.diagnosis ?? "",
-          indications: snap?.indications ?? "",
-          professional_id: snap?.professional_id || null,
-          professional_name: snap?.professional_name ?? "Consulta en curso",
-          professional_signature: snap?.professional_signature || null,
-        });
-        appendClinicalHistory({
-          consultations: [
-            {
-              id: recordId,
-              created_at: createdAt,
-              professional_id: snap?.professional_id || null,
-              professional_signature: snap?.professional_signature || null,
-              professional_name: snap?.professional_name ?? "Consulta en curso",
-              chief_complaint: snap?.chief_complaint ?? "",
-              diagnosis: snap?.diagnosis ?? "",
-              evolution: snap?.evolution ?? "",
-              indications: snap?.indications ?? "",
-              category: "evolution",
-            },
-          ],
-        });
+        patchClinicalRecord(recordId, patch);
+        appendClinicalHistory({ consultations: [consultation] });
         setLastSavedRecordId(recordId);
         if (!silent) toast.success("Evolución guardada");
       },
@@ -257,110 +200,52 @@ function DrappConsultaWorkspaceInner({
     onRegisterFlushBeforeLeave?.(() => saveIfDirty({ silent: true }));
   }, [onRegisterFlushBeforeLeave, saveIfDirty]);
 
-  const handleDeleteConsultationById = useCallback(
-    async (recordId: string, options?: { startNew?: boolean }) => {
-      if (!recordId || deletingRecordId) return;
-      const confirmed = window.confirm(
-        "¿Eliminar esta evolución?\n\nSe archivará y dejará de mostrarse en la historia clínica. Podés crear una nueva después."
-      );
-      if (!confirmed) return;
+  const startFresh = useCallback(() => {
+    startNewConsultation();
+    setLastSavedRecordId(null);
+    setComposerDiagnosisRows([]);
+    setComposerTreatmentRows([]);
+    requestOpen("evolucion");
+  }, [requestOpen, startNewConsultation]);
 
-      setDeletingRecordId(recordId);
-      if (editingRecordId === recordId) setArchivingRecord(true);
-      try {
-        const result = await archiveClinicalRecord(recordId);
-        if (result.error) {
-          toast.error(result.error);
-          return;
-        }
-        removeClinicalRecord(recordId);
-        if (options?.startNew || editingRecordId === recordId) {
-          startNewConsultation();
-          setLastSavedRecordId(null);
-          setComposerDiagnosisRows([]);
-          setComposerTreatmentRows([]);
-          requestOpen("evolucion");
-        }
-        toast.success("Evolución eliminada");
-      } finally {
-        setDeletingRecordId(null);
-        setArchivingRecord(false);
-      }
-    },
-    [
-      deletingRecordId,
-      editingRecordId,
-      removeClinicalRecord,
-      requestOpen,
-      startNewConsultation,
-    ]
-  );
+  const {
+    archivingRecord,
+    deletingRecordId,
+    uploadingFile,
+    handleDeleteConsultationById,
+    handleFileSelected,
+  } = useDrappRecordActions({
+    patientId: patient.id,
+    editingRecordId,
+    lastSavedRecordId,
+    fileInputRef,
+    removeClinicalRecord,
+    startFresh,
+  });
 
-  const quickCtx = useMemo((): QuickClinicalSaveContext | null => {
-    if (!activeProfessionalId) return null;
-    return {
+  const {
+    quickSaving,
+    handleSaveDiagnosis,
+    handleSaveTreatment,
+    handleSaveVitals,
+    handleSaveFullConsulta,
+  } = useDrappQuickSave({
+    context: {
       patientId: patient.id,
       professionalId: activeProfessionalId,
       appointmentId,
       professionalName: pendingLabel,
       professionalSignature,
-      consultationAtIso: new Date(consultationAt).toISOString(),
-    };
-  }, [
-    activeProfessionalId,
-    appointmentId,
-    consultationAt,
-    patient.id,
-    pendingLabel,
-    professionalSignature,
-  ]);
-
-  const applyQuickResult = useCallback(
-    (result: Awaited<ReturnType<typeof saveQuickDiagnosis>>) => {
-      if (!result.ok) {
-        toast.error(result.error);
-        return false;
-      }
-      appendClinicalHistory({
-        consultations: result.consultations,
-        diagnosisRows: result.diagnosisRows,
-        treatmentRows: result.treatmentRows,
-      });
-      setLastSavedRecordId(result.recordId);
-      if (result.diagnosisRows.length > 0) {
-        setComposerDiagnosisRows((prev) => {
-          const seen = new Set(prev.map((row) => row.id));
-          return [...prev, ...result.diagnosisRows.filter((row) => !seen.has(row.id))];
-        });
-      }
-      if (result.treatmentRows.length > 0) {
-        setComposerTreatmentRows((prev) => {
-          const seen = new Set(prev.map((row) => row.id));
-          return [...prev, ...result.treatmentRows.filter((row) => !seen.has(row.id))];
-        });
-      }
-      toast.success("Guardado");
-      markCleanAndClose();
-      return true;
+      consultationAt,
     },
-    [appendClinicalHistory, markCleanAndClose]
-  );
-
-  const runQuickSave = useCallback(
-    async (fn: () => Promise<Awaited<ReturnType<typeof saveQuickDiagnosis>>>) => {
-      if (quickSaveLock.current || !quickCtx) return;
-      quickSaveLock.current = true;
-      setQuickSaving(true);
-      try {
-        const result = await fn();
-        applyQuickResult(result);
-      } finally {
-        quickSaveLock.current = false;
-        setQuickSaving(false);
-      }
-    },
-    [applyQuickResult, quickCtx]
-  );
+    vitals,
+    appendClinicalHistory,
+    markCleanAndClose,
+    setLastSavedRecordId,
+    setComposerDiagnosisRows,
+    setComposerTreatmentRows,
+    onFullConsultaSaved: () => setFullModalOpen(false),
+  });
 
   const handleFinalizeClick = useCallback(async () => {
     if (!onFinalize) return;
@@ -378,81 +263,6 @@ function DrappConsultaWorkspaceInner({
         text: patientEhrEvolutionBody(c) || c.evolution,
       }));
   }, [sidebarList]);
-
-  async function handleSaveDiagnosis(entry: ClinicalDiagnosisEntry, notes: string) {
-    if (!quickCtx) {
-      toast.error("Seleccioná un profesional");
-      return;
-    }
-    await runQuickSave(() => saveQuickDiagnosis(quickCtx, entry, notes));
-  }
-
-  async function handleSaveTreatment(
-    treatment: ClinicalTreatmentEntry,
-    additionalMedications: PrescriptionMedication[]
-  ) {
-    if (!quickCtx) {
-      toast.error("Seleccioná un profesional");
-      return;
-    }
-    await runQuickSave(() => saveQuickTreatment(quickCtx, treatment, additionalMedications));
-  }
-
-  async function handleSaveVitals(values: VitalsFormValues) {
-    if (!quickCtx) {
-      toast.error("Seleccioná un profesional");
-      return;
-    }
-    const text = formatVitalsForEvolution(values);
-    await runQuickSave(() => saveQuickVitals(quickCtx, text));
-  }
-
-  async function handleSaveFullConsulta(values: {
-    chiefComplaint: string;
-    evolution: string;
-    physicalExam: string;
-    indications: string;
-    observations: string;
-    plan: string;
-    diagnoses: ClinicalDiagnosisEntry[];
-    clinicalTreatments: ClinicalTreatmentEntry[];
-    medications: PrescriptionMedication[];
-  }) {
-    if (!quickCtx) {
-      toast.error("Seleccioná un profesional");
-      return;
-    }
-    await runQuickSave(async () => {
-      const result = await saveFullConsultation(quickCtx, {
-        ...values,
-        vitals,
-      });
-      if (result.ok) setFullModalOpen(false);
-      return result;
-    });
-  }
-
-  async function handleFileSelected(fileList: FileList | null) {
-    const file = fileList?.[0];
-    if (!file) return;
-    setUploadingFile(true);
-    try {
-      const formData = new FormData();
-      formData.set("patient_id", patient.id);
-      formData.set("file", file);
-      formData.set("category", "estudio");
-      if (lastSavedRecordId) formData.set("clinical_record_id", lastSavedRecordId);
-      const result = await uploadPatientClinicalDocument(formData);
-      if (result.error) {
-        toast.error(result.error);
-        return;
-      }
-      toast.success("Archivo adjunto");
-    } finally {
-      setUploadingFile(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  }
 
   return (
     <>
@@ -488,13 +298,7 @@ function DrappConsultaWorkspaceInner({
             toast.success("Evolución cargada para editar");
           }}
           onDeleteConsultation={(c) => void handleDeleteConsultationById(c.id)}
-          onStartNew={() => {
-            startNewConsultation();
-            setLastSavedRecordId(null);
-            setComposerDiagnosisRows([]);
-            setComposerTreatmentRows([]);
-            requestOpen("evolucion");
-          }}
+          onStartNew={startFresh}
           onCancelEdit={() =>
             void handleDeleteConsultationById(editingRecordId ?? "", { startNew: true })
           }
@@ -512,173 +316,39 @@ function DrappConsultaWorkspaceInner({
             <input type="hidden" name="professional_id" value={formProfessionalId} />
 
             <section className="drapp-consulta-composer relative flex min-h-[min(70vh,640px)] flex-col overflow-hidden rounded-sm border border-[var(--border,#e8e0b8)]">
-              <div className="drapp-consulta-actions flex flex-wrap items-center gap-1 border-b border-[var(--border,#efe6b8)] px-2 py-1.5">
-                <DrappActionLink
-                  active={openPanel === "evolucion" || openPanel === null}
-                  onClick={() => {
-                    requestOpen("evolucion");
-                    queueMicrotask(() => evolutionRef.current?.focus());
-                  }}
-                >
-                  Evolución
-                </DrappActionLink>
-                <DrappActionLink
-                  active={openPanel === "diagnostico"}
-                  onClick={() => requestOpen("diagnostico")}
-                >
-                  Diagnóstico
-                </DrappActionLink>
-                <DrappActionLink
-                  active={openPanel === "tratamiento"}
-                  onClick={() => requestOpen("tratamiento")}
-                >
-                  Tratamiento
-                </DrappActionLink>
-                <DrappActionLink
-                  active={openPanel === "vitales"}
-                  onClick={() => requestOpen("vitales")}
-                  showPlus={false}
-                >
-                  Signos vitales
-                </DrappActionLink>
-                {researchProtocolsEnabled ? (
-                  <DrappActionLink
-                    active={openPanel === "protocolos"}
-                    onClick={() => requestOpen("protocolos")}
-                    showPlus={false}
-                  >
-                    Protocolos
-                  </DrappActionLink>
-                ) : null}
-                <DrappActionLink
-                  active={fullModalOpen}
-                  onClick={() => {
-                    if (openPanel && openPanel !== "evolucion") {
-                      if (!closePanel()) return;
-                    }
-                    setFullModalOpen(true);
-                  }}
-                  showPlus={false}
-                >
-                  Notas/Consulta
-                </DrappActionLink>
-                <DrappActionLink
-                  disabled={uploadingFile}
-                  onClick={() => fileInputRef.current?.click()}
-                  showPlus={false}
-                >
-                  {uploadingFile ? "Subiendo…" : "Adjuntar"}
-                </DrappActionLink>
-                {canIssue ? (
-                  <DrappActionLink
-                    onClick={() => {
-                      flushEvolutionDraft();
-                      onOpenSheet?.("receta");
-                    }}
-                  >
-                    Receta
-                  </DrappActionLink>
-                ) : null}
-                {canIssue ? (
-                  <DrappActionLink onClick={() => onOpenSheet?.("orden")}>Orden</DrappActionLink>
-                ) : null}
-
-                <div className="ml-auto flex flex-wrap items-center gap-2 px-1">
-                  <span
-                    className={cn(
-                      "text-[11px]",
-                      autoSaveStatus === "error"
-                        ? "font-medium text-[var(--destructive,#b91c1c)]"
-                        : "text-[var(--muted-foreground,#64748b)]"
-                    )}
-                  >
-                    {autoSaveStatus === "saving"
-                      ? "Guardando…"
-                      : autoSaveStatus === "saved"
-                        ? editingRecordId
-                          ? "Autoguardado"
-                          : null
-                        : autoSaveStatus === "error"
-                          ? "Error al guardar"
-                          : null}
-                  </span>
-                  <button
-                    type="submit"
-                    disabled={formLoading || quickSaving}
-                    className="text-[13px] font-semibold text-[var(--primary,#0F4C5C)] hover:underline disabled:opacity-60"
-                  >
-                    {formLoading
-                      ? "Guardando…"
-                      : editingRecordId
-                        ? "Guardar cambios"
-                        : "Guardar"}
-                  </button>
-                  {onFinalize ? (
-                    <button
-                      type="button"
-                      disabled={finalizing || formLoading || quickSaving}
-                      onClick={() => void handleFinalizeClick()}
-                      className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--primary)] hover:underline disabled:opacity-60"
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {finalizing ? "Finalizando…" : "Finalizar"}
-                    </button>
-                  ) : null}
-                </div>
-              </div>
+              <DrappComposerToolbar
+                openPanel={openPanel}
+                requestOpen={requestOpen}
+                closePanel={closePanel}
+                evolutionRef={evolutionRef}
+                fileInputRef={fileInputRef}
+                researchProtocolsEnabled={researchProtocolsEnabled}
+                fullModalOpen={fullModalOpen}
+                setFullModalOpen={setFullModalOpen}
+                uploadingFile={uploadingFile}
+                canIssue={canIssue}
+                flushEvolutionDraft={flushEvolutionDraft}
+                onOpenSheet={onOpenSheet}
+                autoSaveStatus={autoSaveStatus}
+                formLoading={formLoading}
+                quickSaving={quickSaving}
+                editingRecordId={editingRecordId}
+                onFinalize={onFinalize}
+                finalizing={finalizing}
+                handleFinalizeClick={handleFinalizeClick}
+              />
 
               {/* Evolution always fills the composer; tools open as overlays from the buttons. */}
-              <div className="drapp-consulta-evolution flex min-h-0 flex-1 flex-col space-y-2 p-3">
-                <Textarea
-                  name="chief_complaint"
-                  label="Motivo de consulta"
-                  rows={2}
-                  voiceInput
-                  value={chiefComplaint}
-                  onChange={(e) => setChiefComplaint(e.target.value)}
-                  placeholder="Motivo de la consulta…"
-                  className="drapp-consulta-evolution-input shrink-0 border-[var(--input,#e8d98a)] bg-transparent text-[var(--foreground,#0f172a)]"
-                />
-                <Textarea
-                  ref={evolutionRef}
-                  name="evolution"
-                  label="Evolución"
-                  required
-                  rows={16}
-                  grow
-                  voiceInput
-                  value={evolution}
-                  onChange={(e) => setEvolution(e.target.value)}
-                  placeholder="Escribe aquí la evolución"
-                  className="drapp-consulta-evolution-input min-h-[min(52vh,420px)] border-[var(--input,#e8d98a)] bg-transparent text-[14px] leading-relaxed text-[var(--foreground,#0f172a)]"
-                />
-
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-[13px] text-[var(--foreground,#0f172a)]">
-                    <CalendarDays className="h-4 w-4 text-[var(--primary,#0F4C5C)]" aria-hidden />
-                    <span className="font-medium text-[var(--primary,#0F4C5C)]">
-                      {formatConsultationDateLabel(consultationAt)}
-                    </span>
-                    <input
-                      ref={dateInputRef}
-                      type="datetime-local"
-                      value={consultationAt}
-                      onChange={(e) => setConsultationAt(e.target.value)}
-                      className="sr-only"
-                      tabIndex={-1}
-                    />
-                    <button
-                      type="button"
-                      className="text-[12px] text-slate-500 underline-offset-2 hover:underline"
-                      onClick={() =>
-                        dateInputRef.current?.showPicker?.() ?? dateInputRef.current?.click()
-                      }
-                    >
-                      Cambiar
-                    </button>
-                  </label>
-                </div>
-              </div>
+              <DrappEvolutionEditor
+                evolutionRef={evolutionRef}
+                dateInputRef={dateInputRef}
+                chiefComplaint={chiefComplaint}
+                setChiefComplaint={setChiefComplaint}
+                evolution={evolution}
+                setEvolution={setEvolution}
+                consultationAt={consultationAt}
+                setConsultationAt={setConsultationAt}
+              />
 
               <DrappQuickPanelOverlay
                 openPanel={openPanel}
