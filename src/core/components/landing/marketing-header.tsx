@@ -32,7 +32,7 @@ export function MarketingHeader({ variant = "light" }: MarketingHeaderProps) {
           href="/"
           size="sm"
           priority
-          variant="color"
+          variant={isDark ? "onDark" : "color"}
           className="shrink-0"
         />
 
@@ -56,14 +56,19 @@ export function MarketingHeader({ variant = "light" }: MarketingHeaderProps) {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <ButtonLink
-            href="/login"
-            variant="ghost"
-            size="sm"
-            className={isDark ? "text-slate-200 hover:bg-white/10 hover:text-white" : undefined}
-          >
-            Iniciar sesión
-          </ButtonLink>
+          {isDark ? (
+            // Plain link: the ghost button style forces dark text with !important.
+            <Link
+              href="/login"
+              className="rounded-xl px-3 py-1.5 text-sm font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              Iniciar sesión
+            </Link>
+          ) : (
+            <ButtonLink href="/login" variant="ghost" size="sm">
+              Iniciar sesión
+            </ButtonLink>
+          )}
           <ButtonLink href="/probar" size="sm">
             Probar gratis
           </ButtonLink>

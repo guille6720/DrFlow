@@ -15,7 +15,7 @@ export function LoginPageShell() {
         <p className="text-sm text-blue-300/80">© NexClinic — Software médico SaaS</p>
       </div>
 
-      <main className="flex flex-1 items-center justify-center bg-gradient-to-br from-blue-50/50 to-white p-6">
+      <main className="flex flex-1 items-center justify-center drflow-auth-main bg-gradient-to-br from-blue-50/50 to-white p-6">
         <div className="w-full max-w-md">
           <h2 className="text-2xl font-bold text-slate-900">Iniciar sesión</h2>
           <p className="mt-1 text-sm text-slate-500">Cargando formulario…</p>

@@ -200,6 +200,9 @@ html[data-ui-style="2"][data-clinical-dark="1"] .drflow-marketing :is(.text-slat
 .drflow-marketing-site {
   scroll-behavior: smooth;
   isolation: isolate;
+  /* White on the bright marketing teal (#2dd4bf) is ~1.9:1; dark teal text is ~9:1 (WCAG AA). */
+  --text-on-primary: #042f2e;
+  --primary-foreground: #042f2e;
 }
 
 html:has(.drflow-marketing-site) body {
@@ -214,6 +217,28 @@ html:has(.drflow-marketing-site) body {
 
 .drflow-marketing-site .drflow-ui-button {
   color: inherit;
+}
+
+/* Auth screens (login, reset, invitación): the form panel follows dark clinical themes. */
+html[data-clinical-dark="1"] .drflow-auth-main {
+  background-image: none !important;
+  background-color: var(--background) !important;
+}
+
+html[data-clinical-dark="1"] .drflow-auth-main :is(.text-slate-900, .text-slate-800) {
+  color: var(--foreground) !important;
+}
+
+html[data-clinical-dark="1"] .drflow-auth-main :is(.text-slate-500, .text-slate-600) {
+  color: var(--muted-foreground) !important;
+}
+
+html[data-clinical-dark="1"] .drflow-auth-main :is(.text-blue-700, .text-blue-600) {
+  color: #93c5fd !important;
+}
+
+html[data-clinical-dark="1"] .drflow-auth-main .nexclinic-wordmark-prefix {
+  color: #ffffff !important;
 }
 
 .drflow-sidebar-gradient {

@@ -313,7 +313,7 @@ export function DrFlowHomeLanding() {
                   className={`grid items-center gap-10 lg:grid-cols-2 lg:gap-16 ${block.reverse ? "lg:[direction:rtl]" : ""}`}
                 >
                   <div className={block.reverse ? "lg:[direction:ltr]" : undefined}>
-                    <p className="text-sm font-semibold uppercase tracking-wide text-teal-600">
+                    <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">
                       {block.badge}
                     </p>
                     <h2 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -380,7 +380,7 @@ export function DrFlowHomeLanding() {
                 </article>
               ))}
             </div>
-            <p className="mt-8 text-center text-xs text-slate-500">
+            <p className="mt-8 text-center text-xs text-slate-400">
               * La decisión final y responsabilidad siempre pertenece al profesional médico. La IA es
               una herramienta de asistencia.
             </p>
@@ -391,7 +391,7 @@ export function DrFlowHomeLanding() {
         <section className="bg-white py-20">
           <div className="mx-auto max-w-6xl px-4">
             <div className="text-center">
-              <p className="text-sm font-semibold uppercase tracking-wide text-teal-600">
+              <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">
                 Grado bancario
               </p>
               <h2 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">

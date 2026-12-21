@@ -25,7 +25,7 @@ export function GeriatricsPricingSection({ className }: { className?: string }) 
   return (
     <section id="geriatria" className={className}>
       <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-wide text-teal-600">Productos</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">Productos</p>
         <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Geriatría para residencias
         </h2>
@@ -63,7 +63,7 @@ export function GeriatricsPricingSection({ className }: { className?: string }) 
             href={demoHref(getGeriatricsDemoMessage())}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800"
           >
             <MessageCircle className="h-4 w-4" />
             Solicitar demo
