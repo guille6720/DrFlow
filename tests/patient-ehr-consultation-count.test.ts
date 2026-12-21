@@ -23,11 +23,22 @@ function consultation(
 }
 
 describe("countEhrConsultations", () => {
-  it("deduplicates consultations on the same calendar day", () => {
+  it("counts each evolution separately, even on the same calendar day", () => {
     const count = countEhrConsultations([
       consultation({ id: "1", created_at: "2023-03-14T10:00:00Z" }),
       consultation({ id: "2", created_at: "2023-03-14T15:00:00Z" }),
       consultation({ id: "3", created_at: "2021-12-02T10:00:00Z" }),
+    ]);
+
+    expect(count).toBe(3);
+  });
+
+  it("deduplicates non-evolution records per day and skips days that have an evolution", () => {
+    const count = countEhrConsultations([
+      consultation({ id: "1", created_at: "2023-03-14T10:00:00Z" }),
+      consultation({ id: "2", created_at: "2023-03-14T15:00:00Z", category: "document" }),
+      consultation({ id: "3", created_at: "2021-12-02T10:00:00Z", category: "document" }),
+      consultation({ id: "4", created_at: "2021-12-02T16:00:00Z", category: "document" }),
     ]);
 
     expect(count).toBe(2);

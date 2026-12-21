@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireSuperadminPage } from "@/core/entitlements/superadmin-guard.server";
 
 export const dynamic = "force-dynamic";
@@ -24,13 +26,13 @@ export default async function SuperadminLayout({
           { href: "/superadmin/renapdis-readiness", label: "ReNaPDiS Ops" },
           { href: "/superadmin/manual", label: "Manual de uso" },
         ].map((item) => (
-          <a
+          <Link
             key={item.href}
             href={item.href}
             className="rounded-md px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {item.label}
-          </a>
+          </Link>
         ))}
       </nav>
       {children}

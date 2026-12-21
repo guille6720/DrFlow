@@ -33,7 +33,7 @@ export default function SuperadminError({
         <Button type="button" onClick={() => reset()}>
           Reintentar
         </Button>
-        <Button type="button" variant="outline" onClick={() => window.location.assign("/superadmin/clinics")}>
+        <Button type="button" variant="outline" onClick={() => window.location.assign(new URL("/superadmin/clinics", window.location.origin))}>
           Ir a Clínicas
         </Button>
       </div>

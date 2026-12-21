@@ -57,7 +57,7 @@ export default function GlobalError({
           </button>
           <button
             type="button"
-            onClick={() => window.location.assign("/login")}
+            onClick={() => window.location.assign(new URL("/login", window.location.origin))}
             style={{
               padding: "0.5rem 1rem",
               borderRadius: "0.5rem",

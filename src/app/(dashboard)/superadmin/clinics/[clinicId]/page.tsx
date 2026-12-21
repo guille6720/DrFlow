@@ -17,10 +17,10 @@ import { listSuperadminClinicCommercialRows } from "@/core/entitlements/superadm
 import { requireSuperadminPage } from "@/core/entitlements/superadmin-guard.server";
 import { logServerError } from "@/core/errors/log-error.server";
 import { loadClinicProducts } from "@/core/products/products.server";
-import { listClinicMembersForSuperadmin } from "@/lib/actions/user-lifecycle";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { listClinicMembersForSuperadmin } from "@/lib/actions/user-lifecycle";
 
 export default async function SuperadminClinicDetailPage({
   params,

@@ -28,7 +28,7 @@ export default function DashboardError({
         <Button type="button" onClick={() => reset()}>
           Reintentar
         </Button>
-        <Button type="button" variant="outline" onClick={() => window.location.assign("/login")}>
+        <Button type="button" variant="outline" onClick={() => window.location.assign(new URL("/login", window.location.origin))}>
           Ir al login
         </Button>
       </div>

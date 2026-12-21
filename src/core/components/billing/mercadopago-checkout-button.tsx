@@ -1,6 +1,7 @@
 "use client";
 
 import { CreditCard, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import type { BillingCycle, BillingPlanId } from "@/core/billing/plans";
@@ -28,12 +29,13 @@ export function MercadoPagoCheckoutButton({
   disabled = false,
   requiresLogin = false,
 }: MercadoPagoCheckoutButtonProps) {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   function handleClick() {
     if (requiresLogin) {
-      window.location.href = `/login?redirect=${encodeURIComponent(`/planes?plan=${planId}&cycle=${cycle}`)}`;
+      router.push(`/login?redirect=${encodeURIComponent(`/planes?plan=${planId}&cycle=${cycle}`)}`);
       return;
     }
 
