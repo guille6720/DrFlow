@@ -24,7 +24,8 @@ function loadPhase6Env() {
 
 loadPhase6Env();
 
-const hasSlug = Boolean(process.env.E2E_BOOKING_SLUG?.trim() || PHASE6_CLINIC_A_SLUG);
+// Live staging data only: the phase6 seed writes E2E_BOOKING_SLUG to e2e/.phase6-env.local.
+const hasSlug = Boolean(process.env.E2E_BOOKING_SLUG?.trim());
 
 test.describe("Phase 6 public booking live E2E", () => {
   test.describe.configure({ mode: "serial" });

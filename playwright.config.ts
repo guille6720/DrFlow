@@ -56,6 +56,8 @@ export default defineConfig({
       testMatch: /a11y-.*\.spec\.ts/,
       use: {
         ...devices["iPad (gen 7)"],
+        // CI only installs Chromium; keep the iPad viewport/touch emulation on it.
+        defaultBrowserType: "chromium",
         viewport: { width: 768, height: 1024 },
       },
     },
@@ -77,9 +79,9 @@ export default defineConfig({
         timeout: 120_000,
         env: {
           NEXT_PUBLIC_SUPABASE_URL:
-            process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://placeholder.supabase.co",
+            process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://e2e-dummy.supabase.co",
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
-            process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_placeholder",
+            process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_e2e_dummy",
           NEXT_PUBLIC_SITE_URL: baseURL,
         },
       },

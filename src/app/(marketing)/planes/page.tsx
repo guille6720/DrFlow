@@ -69,7 +69,7 @@ export default async function PlanesPage({
         </div>
         <p className="mt-10 text-center text-xs text-slate-500">
           Consultas comerciales:{" "}
-          <a href={`mailto:${salesEmail}`} className="text-teal-700 hover:underline">
+          <a href={`mailto:${salesEmail}`} className="text-teal-700 underline underline-offset-2">
             {salesEmail}
           </a>
           {phone && salesWhatsAppHref ? (
@@ -79,7 +79,7 @@ export default async function PlanesPage({
                 href={salesWhatsAppHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-teal-700 hover:underline"
+                className="text-teal-700 underline underline-offset-2"
               >
                 WhatsApp {formatWhatsAppDisplay(phone)}
               </a>
