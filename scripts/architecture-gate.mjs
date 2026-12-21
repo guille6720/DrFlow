@@ -22,7 +22,7 @@ const COMPONENT_SIZE_CAPS = new Map([
   ["src/core/components/superadmin/manual/manual-section-bodies.tsx", 410],
   ["src/features/agenda/components/agenda/calendar-grid.tsx", 411],
   ["src/features/configuracion/components/configuracion/clinic-plan-panel.tsx", 353],
-  ["src/features/historias/components/consultas/drapp-consulta-workspace.tsx", 1070],
+  ["src/features/historias/components/consultas/drapp-consulta-workspace.tsx", 792],
   ["src/features/historias/components/historias/clinical-templates-manager.tsx", 411],
   ["src/features/historias/components/historias/clinical-treatment-autocomplete.tsx", 521],
   ["src/features/historias/components/historias/diagnosis-autocomplete.tsx", 440],

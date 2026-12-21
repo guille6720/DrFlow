@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CheckCircle2, Plus } from "lucide-react";
+import { CalendarDays, CheckCircle2 } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { CLINICAL_RESEARCH_PROTOCOLS_FLAG } from "@/core/compliance/clinical-research-ai";
@@ -9,12 +9,11 @@ import { toast } from "@/core/notifications/toast";
 import { cn } from "@/shared/utils/cn";
 
 import { archiveClinicalRecord } from "@/features/historias/actions/clinical-records";
+import { DrappActionLink } from "@/features/historias/components/consultas/drapp-action-link";
 import { DrappConsultaFullModal } from "@/features/historias/components/consultas/drapp-consulta-full-modal";
-import { DrappDiagnosisQuickForm } from "@/features/historias/components/consultas/drapp-diagnosis-quick-form";
-import { DrappProtocolsQuickPanel } from "@/features/historias/components/consultas/drapp-protocols-quick-panel";
-import { DrappTreatmentQuickForm } from "@/features/historias/components/consultas/drapp-treatment-quick-form";
+import { DrappHistorySidebar } from "@/features/historias/components/consultas/drapp-history-sidebar";
+import { DrappQuickPanelOverlay } from "@/features/historias/components/consultas/drapp-quick-panel-overlay";
 import { DrappVitalsHistory } from "@/features/historias/components/consultas/drapp-vitals-history";
-import { DrappVitalsQuickForm } from "@/features/historias/components/consultas/drapp-vitals-quick-form";
 import { useDrappQuickPanel } from "@/features/historias/components/consultas/use-drapp-quick-panel";
 import { PatientEhrClinicalTables } from "@/features/historias/components/historias/patient-ehr-clinical-tables";
 import { PatientEhrDemographics } from "@/features/historias/components/historias/patient-ehr-demographics";
@@ -27,8 +26,6 @@ import {
 } from "@/features/historias/components/historias/patient-ehr-state-context";
 import type { PatientEhrViewProps } from "@/features/historias/components/historias/patient-ehr-types";
 import {
-  formatPatientEhrSidebarDate,
-  isSameCalendarDay,
   patientEhrEvolutionBody,
 } from "@/features/historias/components/historias/patient-ehr-utils";
 import { useNuevaConsultaForm } from "@/features/historias/hooks/use-nueva-consulta-form";
@@ -49,7 +46,6 @@ import { uploadPatientClinicalDocument } from "@/features/pacientes/actions/pati
 import type { PatientChartProfessional } from "@/features/pacientes/components/pacientes/patient-chart-view-types";
 import type { PatientEhrClinicalRecordsPagination } from "@/features/pacientes/server/load-patient-ehr-data";
 import type {
-  PatientEhrConsultation,
   PatientEhrDiagnosisRow,
   PatientEhrTreatmentRow,
 } from "@/features/pacientes/utils/patient-ehr-model";
@@ -88,12 +84,6 @@ type Props = PatientEhrViewProps & {
   onRegisterFlushBeforeLeave?: (flush: () => Promise<boolean>) => void;
 };
 
-function truncate(text: string, max = 180): string {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max - 1)}…`;
-}
-
 function formatConsultationDateLabel(value: string): string {
   if (!value) return "";
   const d = new Date(value);
@@ -103,217 +93,6 @@ function formatConsultationDateLabel(value: string): string {
     month: "2-digit",
     year: "numeric",
   });
-}
-
-function DrappHistorySidebar({
-  sidebarList,
-  diagnosisRows,
-  treatmentRows,
-  search,
-  onSearchChange,
-  pendingLabel,
-  pendingDateIso,
-  editingRecordId,
-  archiving,
-  deletingRecordId,
-  onEditConsultation,
-  onDeleteConsultation,
-  onStartNew,
-  onCancelEdit,
-}: {
-  sidebarList: PatientEhrConsultation[];
-  diagnosisRows: PatientEhrDiagnosisRow[];
-  treatmentRows: PatientEhrTreatmentRow[];
-  search: string;
-  onSearchChange: (value: string) => void;
-  pendingLabel: string;
-  pendingDateIso: string;
-  editingRecordId: string | null;
-  archiving?: boolean;
-  deletingRecordId?: string | null;
-  onEditConsultation: (consultation: PatientEhrConsultation) => void;
-  onDeleteConsultation: (consultation: PatientEhrConsultation) => void;
-  onStartNew: () => void;
-  onCancelEdit: () => void;
-}) {
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return sidebarList;
-    return sidebarList.filter((c) => {
-      const hay = `${c.evolution} ${c.diagnosis} ${c.chief_complaint} ${c.professional_name}`.toLowerCase();
-      return hay.includes(q);
-    });
-  }, [search, sidebarList]);
-
-  return (
-    <aside className="drapp-consulta-sidebar flex w-full shrink-0 flex-col border-b border-[var(--border)] bg-[var(--card)] lg:w-[300px] lg:border-b-0 lg:border-r">
-      <div className="border-b border-[var(--border)] p-2.5">
-        <label className="relative block">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Buscador de evoluciones..."
-            className="drapp-consulta-search w-full rounded border border-[var(--input)] bg-[var(--card)] py-2 pl-3 pr-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--ring)] focus:ring-1 focus:ring-[var(--ring)]/40"
-          />
-        </label>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="border-b border-[var(--border)] bg-[var(--muted)] px-3 py-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <p className="text-[13px] font-semibold text-[var(--primary)]">
-                {formatPatientEhrSidebarDate(pendingDateIso)} {pendingLabel}
-              </p>
-              <p className="mt-0.5 text-[11px] font-medium text-[var(--warning)]">
-                {editingRecordId ? "Editando evolución" : "Consulta en curso"}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1">
-              {editingRecordId ? (
-                <>
-                  <button
-                    type="button"
-                    disabled={archiving}
-                    onClick={onCancelEdit}
-                    className="text-[11px] font-semibold text-[var(--destructive,#b91c1c)] hover:underline disabled:opacity-60"
-                  >
-                    {archiving ? "Eliminando…" : "Cancelar"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onStartNew}
-                    className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
-                  >
-                    Nueva
-                  </button>
-                </>
-              ) : null}
-            </div>
-          </div>
-        </div>
-        {filtered.length === 0 ? (
-          <p className="p-4 text-center text-xs text-slate-500">Sin evoluciones previas</p>
-        ) : (
-          <ul>
-            {filtered.map((c) => {
-              const dayDx = diagnosisRows
-                .filter((d) => isSameCalendarDay(d.recordCreatedAt, c.created_at))
-                .slice(0, 6);
-              const dayTx = treatmentRows
-                .filter((t) => isSameCalendarDay(t.recordCreatedAt, c.created_at))
-                .slice(0, 8);
-              const body = truncate(patientEhrEvolutionBody(c), 220);
-              const timeLabel = new Date(c.created_at).toLocaleTimeString("es-AR", {
-                hour: "2-digit",
-                minute: "2-digit",
-              });
-              const isEditing = editingRecordId === c.id;
-              return (
-                <li
-                  key={c.id}
-                  className={cn(
-                    "border-b border-[var(--border)] px-3 py-3 text-[12px] leading-snug text-[var(--foreground)]",
-                    isEditing && "bg-[var(--accent-soft)]"
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-semibold text-[var(--primary)]">
-                      {formatPatientEhrSidebarDate(c.created_at)}{" "}
-                      <span className="font-medium text-[var(--primary)]">{c.professional_name}</span>
-                    </p>
-                    <div className="flex shrink-0 flex-col items-end gap-0.5">
-                      <button
-                        type="button"
-                        onClick={() => onEditConsultation(c)}
-                        className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
-                      >
-                        {isEditing ? "Editando" : "Editar"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={deletingRecordId === c.id || Boolean(archiving)}
-                        onClick={() => onDeleteConsultation(c)}
-                        className="text-[11px] font-semibold text-[var(--destructive,#b91c1c)] hover:underline disabled:opacity-60"
-                      >
-                        {deletingRecordId === c.id ? "Eliminando…" : "Eliminar"}
-                      </button>
-                    </div>
-                  </div>
-                  {body ? (
-                    <button
-                      type="button"
-                      className="mt-2 w-full text-left"
-                      onClick={() => onEditConsultation(c)}
-                    >
-                      <p className="font-semibold text-[var(--foreground)]">Evoluciones</p>
-                      <p className="mt-0.5 text-[var(--muted-foreground)]">
-                        <span className="text-[var(--muted-foreground)]">{timeLabel}</span> {body}
-                      </p>
-                    </button>
-                  ) : null}
-                  {dayDx.length > 0 ? (
-                    <div className="mt-2">
-                      <p className="font-semibold text-[var(--foreground)]">Diagnósticos</p>
-                      <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[var(--muted-foreground)]">
-                        {dayDx.map((d) => (
-                          <li key={d.id}>{d.name}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                  {dayTx.length > 0 ? (
-                    <div className="mt-2">
-                      <p className="font-semibold text-[var(--foreground)]">Tratamientos</p>
-                      <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[var(--muted-foreground)]">
-                        {dayTx.map((t) => (
-                          <li key={t.id}>
-                            {t.product}
-                            {t.dose ? ` ${t.dose}` : ""}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </aside>
-  );
-}
-
-function DrappActionLink({
-  active,
-  onClick,
-  children,
-  showPlus = true,
-  disabled = false,
-}: {
-  active?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  showPlus?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        "drapp-consulta-action inline-flex items-center gap-0.5 px-2 py-1 text-[13px] font-medium transition disabled:opacity-50",
-        active
-          ? "rounded bg-[var(--accent,#0F766E)] text-[var(--accent-foreground,#fff)] shadow-sm"
-          : "rounded text-[var(--primary,#0F4C5C)] hover:bg-[var(--accent-soft,#ECFDF5)]"
-      )}
-    >
-      {showPlus ? <Plus className="h-3.5 w-3.5" strokeWidth={2.25} /> : null}
-      {children}
-    </button>
-  );
 }
 
 function DrappConsultaWorkspaceInner({
@@ -901,79 +680,22 @@ function DrappConsultaWorkspaceInner({
                 </div>
               </div>
 
-              {openPanel === "diagnostico" ||
-              openPanel === "tratamiento" ||
-              openPanel === "vitales" ||
-              openPanel === "protocolos" ? (
-                <div
-                  className="absolute inset-0 z-30 flex items-start justify-center bg-black/25 p-3 sm:p-4"
-                  role="presentation"
-                  onClick={() => {
-                    void closePanel();
-                  }}
-                >
-                  <div
-                    className="mt-10 w-full max-w-xl max-h-[min(80vh,720px)] overflow-y-auto rounded-md border border-[var(--border,#e8e0b8)] bg-[var(--card,#fff)] shadow-xl"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={
-                      openPanel === "diagnostico"
-                        ? "Diagnóstico"
-                        : openPanel === "tratamiento"
-                          ? "Tratamiento"
-                          : openPanel === "vitales"
-                            ? "Signos vitales"
-                            : "Protocolos"
-                    }
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {openPanel === "diagnostico" ? (
-                      <DrappDiagnosisQuickForm
-                        saving={quickSaving}
-                        onDirtyChange={setDirty}
-                        onCancel={() => {
-                          void closePanel();
-                        }}
-                        onSave={handleSaveDiagnosis}
-                      />
-                    ) : null}
-                    {openPanel === "tratamiento" ? (
-                      <DrappTreatmentQuickForm
-                        saving={quickSaving}
-                        onDirtyChange={setDirty}
-                        onCancel={() => {
-                          void closePanel();
-                        }}
-                        onSave={handleSaveTreatment}
-                      />
-                    ) : null}
-                    {openPanel === "vitales" ? (
-                      <DrappVitalsQuickForm
-                        saving={quickSaving}
-                        onDirtyChange={setDirty}
-                        onCancel={() => {
-                          void closePanel();
-                        }}
-                        onSave={handleSaveVitals}
-                      />
-                    ) : null}
-                    {openPanel === "protocolos" ? (
-                      <DrappProtocolsQuickPanel
-                        onCancel={() => {
-                          void closePanel();
-                        }}
-                        onInsertIntoEvolution={(text) => {
-                          const trimmed = evolution.trim();
-                          setEvolution(trimmed ? `${trimmed}\n\n${text}` : text);
-                          requestOpen("evolucion");
-                          queueMicrotask(() => evolutionRef.current?.focus());
-                          toast.success("Protocolo insertado en evolución");
-                        }}
-                      />
-                    ) : null}
-                  </div>
-                </div>
-              ) : null}
+              <DrappQuickPanelOverlay
+                openPanel={openPanel}
+                quickSaving={quickSaving}
+                setDirty={setDirty}
+                closePanel={closePanel}
+                handleSaveDiagnosis={handleSaveDiagnosis}
+                handleSaveTreatment={handleSaveTreatment}
+                handleSaveVitals={handleSaveVitals}
+                onInsertProtocol={(text) => {
+                  const trimmed = evolution.trim();
+                  setEvolution(trimmed ? `${trimmed}\n\n${text}` : text);
+                  requestOpen("evolucion");
+                  queueMicrotask(() => evolutionRef.current?.focus());
+                  toast.success("Protocolo insertado en evolución");
+                }}
+              />
             </section>
 
             <input

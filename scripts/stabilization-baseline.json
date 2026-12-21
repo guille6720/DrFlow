@@ -35,7 +35,7 @@
     "src/features/configuracion/components/configuracion/privacy-rights-panel.tsx": 291,
     "src/features/dashboard/components/dashboard/clinical-ops-center/clinical-ops-queue-sections.tsx": 204,
     "src/features/historias/components/consultas/consultation-datetime-picker.tsx": 247,
-    "src/features/historias/components/consultas/drapp-consulta-workspace.tsx": 1070,
+    "src/features/historias/components/consultas/drapp-consulta-workspace.tsx": 792,
     "src/features/historias/components/consultas/drapp-diagnosis-quick-form.tsx": 201,
     "src/features/historias/components/consultas/drapp-treatment-quick-form.tsx": 284,
     "src/features/historias/components/historias/clinical-favorites-provider.tsx": 246,
