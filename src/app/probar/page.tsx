@@ -11,15 +11,16 @@ import Link from "next/link";
 
 import { DrFlowLogo } from "@/core/components/brand/drflow-logo";
 import { getPublicSiteUrl } from "@/core/supabase/env";
+import { TRIAL_PROMO_DAYS } from "@/core/trial/clinic-trial";
 
 import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Probar NexClinic 10 días gratis | Consultorio",
+  title: `Probar NexClinic ${TRIAL_PROMO_DAYS} días gratis | Consultorio`,
   description:
-    "Probá NexClinic gratis durante 10 días: agenda, historia clínica, recetas, PAMI y app para pacientes.",
+    `Probá NexClinic gratis durante ${TRIAL_PROMO_DAYS} días: agenda, historia clínica, recetas, PAMI y app para pacientes.`,
   openGraph: {
-    title: "Probar NexClinic 10 días gratis",
+    title: `Probar NexClinic ${TRIAL_PROMO_DAYS} días gratis`,
     description:
       "Software para consultorios argentinos. Agenda, HC, recetas y app del paciente.",
     url: `${getPublicSiteUrl()}/probar`,
@@ -37,8 +38,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Probar NexClinic 10 días gratis",
-    description: "Agenda, HC, recetas y app del paciente — 10 días gratis.",
+    title: `Probar NexClinic ${TRIAL_PROMO_DAYS} días gratis`,
+    description: `Agenda, HC, recetas y app del paciente — ${TRIAL_PROMO_DAYS} días gratis.`,
     images: ["/og-image.png"],
   },
 };
@@ -62,11 +63,11 @@ export default function ProbarPage() {
 
       <main className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
         <p className="text-center text-sm font-semibold uppercase tracking-wide text-blue-700">
-          Invitación · Prueba 10 días
+          Invitación · Prueba {TRIAL_PROMO_DAYS} días
         </p>
         <h1 className="mt-3 text-center text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Probá NexClinic en tu consultorio,{" "}
-          <span className="text-blue-700">gratis por 10 días</span>
+          <span className="text-blue-700">gratis por {TRIAL_PROMO_DAYS} días</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-center text-base text-slate-600 sm:text-lg">
           Agenda, historia clínica, recetas y app para pacientes — pensado para médicos
@@ -108,7 +109,7 @@ export default function ProbarPage() {
           <ol className="mt-3 list-decimal space-y-1 pl-5">
             <li>Registrate y creá tu consultorio.</li>
             <li>En Configuración → cargá pacientes demo (opcional).</li>
-            <li>Probá agenda → consulta → receta durante 10 días.</li>
+            <li>Probá agenda → consulta → receta durante {TRIAL_PROMO_DAYS} días.</li>
           </ol>
         </div>
 

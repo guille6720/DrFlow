@@ -19,7 +19,9 @@ import { Suspense } from "react";
 
 import {
   DRFLOW_SUPPORT_URL,
+  formatPlanPriceArs,
   formatWhatsAppDisplay,
+  getPublicBillingPlans,
   getSalesContactEmail,
   getSalesWhatsAppPhone,
   TRIAL_DAYS_INCLUDED,
@@ -42,9 +44,13 @@ import { buildWhatsAppUrl } from "@/shared/utils/whatsapp";
 
 import { ButtonLink } from "@/components/ui/button";
 
+const LOWEST_PLAN_PRICE_ARS = Math.min(
+  ...getPublicBillingPlans().map((plan) => plan.priceArsMonthly ?? Number.POSITIVE_INFINITY)
+);
+
 const STATS = [
   { value: `${TRIAL_DAYS_INCLUDED} días`, label: "Prueba gratis", suffix: "" },
-  { value: "3", label: "Planes", suffix: "desde $24.900" },
+  { value: "3", label: "Planes", suffix: `desde ${formatPlanPriceArs(LOWEST_PLAN_PRICE_ARS)}` },
   { value: "PAMI", label: "Órdenes y recetas", suffix: "integradas" },
   { value: "24/7", label: "Soporte online", suffix: "soporte.opusorg.com.ar" },
 ] as const;
