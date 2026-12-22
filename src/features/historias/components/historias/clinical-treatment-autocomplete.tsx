@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Loader2, Star, X } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { FloatingAnchorPanel } from "@/core/components/ui/floating-anchor-panel";
@@ -11,16 +11,21 @@ import { searchClinicalTreatments } from "@/features/historias/actions/clinical-
 import { useClinicalFavoritesOptional } from "@/features/historias/components/historias/clinical-favorites-provider";
 import { ClinicalFavoritesQuickList } from "@/features/historias/components/historias/clinical-favorites-quick-list";
 import { ClinicalRecentUsageQuickList } from "@/features/historias/components/historias/clinical-recent-usage-quick-list";
-import { FavoriteStarButton } from "@/features/historias/components/historias/favorite-star-button";
+import { ClinicalTreatmentAutocompleteOption } from "@/features/historias/components/historias/clinical-treatment-autocomplete-option";
+import { ClinicalTreatmentChips } from "@/features/historias/components/historias/clinical-treatment-chips";
 import {
-  type ClinicalFavoriteRow,
   type ClinicalFavoriteTreatmentPayload,
   treatmentFavoriteFingerprint,
 } from "@/features/historias/types/clinical-favorites";
-import type { ClinicalRecentUsageRow } from "@/features/historias/types/clinical-recent-usage";
 import type { ClinicalTreatmentCatalogHit } from "@/features/historias/types/clinical-treatment-catalog";
 import { CLINICAL_TREATMENT_KIND_LABELS } from "@/features/historias/types/clinical-treatment-catalog";
 import type { ClinicalTreatmentEntry } from "@/features/historias/utils/clinical-structured-entries";
+import {
+  buildTreatmentListItems,
+  entryKey,
+  payloadFromFavorite,
+  payloadFromRecent,
+} from "@/features/historias/utils/clinical-treatment-autocomplete-items";
 
 import { Button } from "@/components/ui/button";
 
@@ -36,38 +41,6 @@ type Props = {
   kindFilter?: ClinicalTreatmentCatalogHit["kind"];
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
 };
-
-function entryKey(entry: ClinicalTreatmentEntry): string {
-  return `${entry.clinical_treatment_id ?? ""}|${entry.kind ?? ""}|${entry.product}`
-    .trim()
-    .toLowerCase();
-}
-
-function payloadFromFavorite(fav: ClinicalFavoriteRow): ClinicalFavoriteTreatmentPayload {
-  const raw = fav.payload as ClinicalFavoriteTreatmentPayload;
-  return {
-    product: raw.product?.trim() || fav.label,
-    kind: raw.kind ?? null,
-    category: raw.category ?? null,
-    clinical_treatment_id: raw.clinical_treatment_id ?? null,
-  };
-}
-
-function payloadFromRecent(row: ClinicalRecentUsageRow): ClinicalFavoriteTreatmentPayload {
-  const raw = row.payload as ClinicalFavoriteTreatmentPayload;
-  return {
-    product: raw.product?.trim() || row.label,
-    kind: raw.kind ?? null,
-    category: raw.category ?? null,
-    clinical_treatment_id: raw.clinical_treatment_id ?? null,
-  };
-}
-
-type ListItem =
-  | { source: "favorite"; key: string; payload: ClinicalFavoriteTreatmentPayload }
-  | { source: "recent"; key: string; payload: ClinicalFavoriteTreatmentPayload }
-  | { source: "separator"; key: string }
-  | { source: "catalog"; key: string; item: ClinicalTreatmentCatalogHit };
 
 export function ClinicalTreatmentAutocomplete({
   treatments,
@@ -97,46 +70,15 @@ export function ClinicalTreatmentAutocomplete({
   const allTreatmentFavorites = favorites?.byKind("treatment") ?? [];
   const allTreatmentRecent = favorites?.recentByKind("treatment") ?? [];
 
-  const listItems = useMemo<ListItem[]>(() => {
-    const matchingFavorites = favorites?.matchingFavorites("treatment", query) ?? [];
-    const matchingRecent = favorites?.matchingRecent("treatment", query) ?? [];
-    const favoriteItems: ListItem[] = matchingFavorites.map((favorite) => ({
-      source: "favorite",
-      key: `fav:${favorite.id}`,
-      payload: payloadFromFavorite(favorite),
-    }));
-    const seen = new Set(
-      favoriteItems.map((item) =>
-        item.source === "favorite" ? treatmentFavoriteFingerprint(item.payload) : ""
-      )
-    );
-
-    const recentItems: ListItem[] = [];
-    for (const row of matchingRecent) {
-      const payload = payloadFromRecent(row);
-      const fp = treatmentFavoriteFingerprint(payload);
-      if (seen.has(fp)) continue;
-      seen.add(fp);
-      recentItems.push({ source: "recent", key: `rec:${row.id}`, payload });
-    }
-
-    const catalogItems: ListItem[] = results
-      .filter((item) => {
-        const fp = treatmentFavoriteFingerprint({
-          product: item.name,
-          kind: item.kind,
-          clinical_treatment_id: item.id,
-        });
-        return !seen.has(fp);
-      })
-      .map((item) => ({ source: "catalog" as const, key: `cat:${item.id}`, item }));
-
-    const prioritized = [...favoriteItems, ...recentItems];
-    if (prioritized.length > 0 && catalogItems.length > 0) {
-      return [...prioritized, { source: "separator", key: "sep" }, ...catalogItems];
-    }
-    return [...prioritized, ...catalogItems];
-  }, [favorites, query, results]);
+  const listItems = useMemo(
+    () =>
+      buildTreatmentListItems({
+        matchingFavorites: favorites?.matchingFavorites("treatment", query) ?? [],
+        matchingRecent: favorites?.matchingRecent("treatment", query) ?? [],
+        results,
+      }),
+    [favorites, query, results]
+  );
 
   function assignInputRef(node: HTMLInputElement | null) {
     localInputRef.current = node;
@@ -324,114 +266,18 @@ export function ClinicalTreatmentAutocomplete({
             ) : null}
             {!loading && listItems.length > 0 ? (
               <ul id={`${listId}-listbox`} role="listbox" className="py-1">
-                {listItems.map((entry, index) => {
-                  if (entry.source === "separator") {
-                    return (
-                      <li
-                        key={entry.key}
-                        role="separator"
-                        className="my-1 border-t border-slate-200"
-                        aria-hidden
-                      />
-                    );
-                  }
-
-                  if (entry.source === "favorite" || entry.source === "recent") {
-                    const payload = entry.payload;
-                    const isFavoriteRow = entry.source === "favorite";
-                    return (
-                      <li key={entry.key} role="presentation">
-                        <div
-                          className={cn(
-                            "flex w-full items-start gap-2 px-3 py-2",
-                            index === highlight && "bg-amber-500/10"
-                          )}
-                          onMouseEnter={() => setHighlight(index)}
-                        >
-                          <button
-                            type="button"
-                            role="option"
-                            aria-selected={index === highlight}
-                            onClick={() => handleSelectFavorite(payload)}
-                            className="min-w-0 flex-1 text-left"
-                          >
-                            <p className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900">
-                              {isFavoriteRow ? (
-                                <Star className="h-3 w-3 fill-current text-amber-500" aria-hidden />
-                              ) : (
-                                <Clock className="h-3 w-3 text-slate-500" aria-hidden />
-                              )}
-                              {payload.product}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {isFavoriteRow ? "Favorito" : "Usado recientemente"}
-                            </p>
-                          </button>
-                          {favorites ? (
-                            <FavoriteStarButton
-                              active={Boolean(
-                                favorites.isFavorite(
-                                  "treatment",
-                                  treatmentFavoriteFingerprint(payload)
-                                )
-                              )}
-                              label={payload.product}
-                              onToggle={() => void favorites.toggleTreatmentFavorite(payload)}
-                            />
-                          ) : null}
-                        </div>
-                      </li>
-                    );
-                  }
-
-                  const item = entry.item;
-                  const payload: ClinicalFavoriteTreatmentPayload = {
-                    product: item.name,
-                    kind: item.kind,
-                    category: item.category,
-                    clinical_treatment_id: item.id,
-                  };
-                  const already = selectedKeys.has(
-                    `${item.id}|${item.kind}|${item.name}`.trim().toLowerCase()
-                  );
-                  const starred = Boolean(
-                    favorites?.isFavorite("treatment", treatmentFavoriteFingerprint(payload))
-                  );
-                  return (
-                    <li key={entry.key} role="presentation">
-                      <div
-                        className={cn(
-                          "flex w-full items-start gap-2 px-3 py-2",
-                          index === highlight && "bg-sky-500/10",
-                          already && "opacity-50"
-                        )}
-                        onMouseEnter={() => setHighlight(index)}
-                      >
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={index === highlight}
-                          disabled={already}
-                          onClick={() => handleSelect(item)}
-                          className="min-w-0 flex-1 text-left"
-                        >
-                          <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-                          <p className="text-xs text-slate-500">
-                            {CLINICAL_TREATMENT_KIND_LABELS[item.kind]}
-                            {already ? " · Ya agregado" : ""}
-                          </p>
-                        </button>
-                        {favorites ? (
-                          <FavoriteStarButton
-                            active={starred}
-                            label={item.name}
-                            onToggle={() => void favorites.toggleTreatmentFavorite(payload)}
-                          />
-                        ) : null}
-                      </div>
-                    </li>
-                  );
-                })}
+                {listItems.map((entry, index) => (
+                  <ClinicalTreatmentAutocompleteOption
+                    key={entry.key}
+                    entry={entry}
+                    highlighted={index === highlight}
+                    onHighlight={() => setHighlight(index)}
+                    selectedKeys={selectedKeys}
+                    favorites={favorites}
+                    onSelectCatalog={handleSelect}
+                    onSelectFavorite={handleSelectFavorite}
+                  />
+                ))}
               </ul>
             ) : null}
           </div>
@@ -477,44 +323,7 @@ export function ClinicalTreatmentAutocomplete({
         </p>
       </div>
 
-      {treatments.length > 0 ? (
-        <ul className="flex flex-wrap gap-1.5">
-          {treatments.map((t, index) => {
-            const payload: ClinicalFavoriteTreatmentPayload = {
-              product: t.product,
-              kind: t.kind ?? null,
-              category: t.category ?? null,
-              clinical_treatment_id: t.clinical_treatment_id ?? null,
-            };
-            const starred = Boolean(
-              favorites?.isFavorite("treatment", treatmentFavoriteFingerprint(payload))
-            );
-            return (
-              <li
-                key={`${entryKey(t)}-${index}`}
-                className="inline-flex max-w-full items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-800"
-              >
-                <span className="truncate font-medium">{t.product}</span>
-                {favorites ? (
-                  <FavoriteStarButton
-                    active={starred}
-                    label={t.product}
-                    onToggle={() => void favorites.toggleTreatmentFavorite(payload)}
-                  />
-                ) : null}
-                <button
-                  type="button"
-                  aria-label={`Quitar ${t.product}`}
-                  onClick={() => handleRemove(index)}
-                  className="rounded-full p-0.5 hover:bg-slate-200"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
+      <ClinicalTreatmentChips treatments={treatments} favorites={favorites} onRemove={handleRemove} />
     </div>
   );
 }

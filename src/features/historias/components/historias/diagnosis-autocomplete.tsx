@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Loader2, Star } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/shared/utils/cn";
@@ -8,17 +8,19 @@ import { cn } from "@/shared/utils/cn";
 import { useClinicalFavoritesOptional } from "@/features/historias/components/historias/clinical-favorites-provider";
 import { ClinicalFavoritesQuickList } from "@/features/historias/components/historias/clinical-favorites-quick-list";
 import { ClinicalRecentUsageQuickList } from "@/features/historias/components/historias/clinical-recent-usage-quick-list";
-import { FavoriteStarButton } from "@/features/historias/components/historias/favorite-star-button";
-import type { ClinicalDiagnosisCatalogHit } from "@/features/historias/types/clinical-diagnosis-catalog";
+import { DiagnosisAutocompleteOption } from "@/features/historias/components/historias/diagnosis-autocomplete-option";
+import { useDiagnosisCatalogSearch } from "@/features/historias/hooks/use-diagnosis-catalog-search";
 import {
   type ClinicalFavoriteDiagnosisPayload,
-  type ClinicalFavoriteRow,
   diagnosisFavoriteFingerprint,
 } from "@/features/historias/types/clinical-favorites";
-import type { ClinicalRecentUsageRow } from "@/features/historias/types/clinical-recent-usage";
+import {
+  payloadFromFavorite,
+  payloadFromRecent,
+  selectableIndex,
+} from "@/features/historias/utils/diagnosis-autocomplete-items";
 import {
   buildPrioritizedDiagnosisHits,
-  type PrioritizedDiagnosisHit,
 } from "@/features/historias/utils/prioritize-clinical-search";
 
 import { Button } from "@/components/ui/button";
@@ -49,37 +51,6 @@ type Props = {
   inputRef?: React.RefObject<HTMLInputElement | null>;
   addButtonLabel?: string;
 };
-
-function payloadFromFavorite(fav: ClinicalFavoriteRow): ClinicalFavoriteDiagnosisPayload {
-  const raw = fav.payload as ClinicalFavoriteDiagnosisPayload;
-  return {
-    name: raw.name?.trim() || fav.label,
-    cie10_code: raw.cie10_code ?? null,
-    cie11_code: raw.cie11_code ?? null,
-    snomed_code: raw.snomed_code ?? null,
-    clinical_diagnosis_id: raw.clinical_diagnosis_id ?? null,
-  };
-}
-
-function payloadFromRecent(row: ClinicalRecentUsageRow): ClinicalFavoriteDiagnosisPayload {
-  const raw = row.payload as ClinicalFavoriteDiagnosisPayload;
-  return {
-    name: raw.name?.trim() || row.label,
-    cie10_code: raw.cie10_code ?? null,
-    cie11_code: raw.cie11_code ?? null,
-    snomed_code: raw.snomed_code ?? null,
-    clinical_diagnosis_id: raw.clinical_diagnosis_id ?? null,
-  };
-}
-
-function selectableIndex(items: PrioritizedDiagnosisHit[], from: number, direction: 1 | -1): number {
-  let i = from;
-  while (i >= 0 && i < items.length) {
-    if (items[i]?.source !== "separator") return i;
-    i += direction;
-  }
-  return from;
-}
 
 /**
  * Server-backed diagnosis search (CIE-10 / synonyms / free-text).
@@ -119,11 +90,17 @@ export function DiagnosisAutocomplete({
     if (inputRef) inputRef.current = node;
   }
 
-  const [results, setResults] = useState<ClinicalDiagnosisCatalogHit[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
+  const resetHighlight = useCallback(() => setHighlight(0), []);
+  const { results, loading, error, clearResults } = useDiagnosisCatalogSearch({
+    query,
+    open,
+    minChars,
+    maxResults,
+    debounceMs,
+    onResults: resetHighlight,
+  });
 
   const allDiagnosisFavorites = favorites?.byKind("diagnosis") ?? [];
   const allDiagnosisRecent = favorites?.recentByKind("diagnosis") ?? [];
@@ -137,54 +114,6 @@ export function DiagnosisAutocomplete({
       }),
     [favorites, query, results]
   );
-
-  const search = useCallback(
-    async (q: string) => {
-      const trimmed = q.trim();
-      if (trimmed.length < minChars) {
-        setLoading(false);
-        setResults([]);
-        setError(null);
-        return;
-      }
-      setLoading(true);
-      setError(null);
-      try {
-        const params = new URLSearchParams({
-          q: trimmed,
-          limit: String(maxResults),
-        });
-        const response = await fetch(`/api/clinical-diagnoses/search?${params.toString()}`, {
-          method: "GET",
-          credentials: "same-origin",
-          cache: "no-store",
-        });
-        const payload = (await response.json().catch(() => null)) as {
-          data?: ClinicalDiagnosisCatalogHit[];
-          error?: string;
-        } | null;
-        if (!response.ok) {
-          setError(payload?.error ?? "No se pudo buscar en el catálogo de diagnósticos.");
-          setResults([]);
-          return;
-        }
-        setResults(payload?.data ?? []);
-        setHighlight(0);
-      } catch {
-        setError("No se pudo buscar en el catálogo de diagnósticos.");
-        setResults([]);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [maxResults, minChars]
-  );
-
-  useEffect(() => {
-    if (!open) return;
-    const timer = window.setTimeout(() => void search(query), debounceMs);
-    return () => window.clearTimeout(timer);
-  }, [query, open, search, debounceMs]);
 
   useEffect(() => {
     function handleClick(event: MouseEvent) {
@@ -205,7 +134,7 @@ export function DiagnosisAutocomplete({
     void favorites?.rememberDiagnosisUsage(payload);
     onSelect(selection);
     setQuery("");
-    setResults([]);
+    clearResults();
     setOpen(false);
   }
 
@@ -297,7 +226,7 @@ export function DiagnosisAutocomplete({
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-1.5 py-0.5 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-800"
             onClick={() => {
               setQuery("");
-              setResults([]);
+              clearResults();
               setOpen(false);
               localInputRef.current?.focus();
             }}
@@ -354,72 +283,16 @@ export function DiagnosisAutocomplete({
           role="listbox"
           className="drflow-clinical-combobox-list absolute z-[100] mt-1 max-h-72 w-full overflow-y-auto rounded-md py-1 shadow-lg"
         >
-          {listItems.map((entry, index) => {
-            if (entry.source === "separator") {
-              return (
-                <li
-                  key={entry.key}
-                  role="separator"
-                  className="my-1 border-t border-slate-200"
-                  aria-hidden
-                />
-              );
-            }
-
-            const payload = entry.payload;
-            const starred = Boolean(
-              favorites?.isFavorite("diagnosis", diagnosisFavoriteFingerprint(payload))
-            );
-            const isFavoriteRow = entry.source === "favorite";
-            const isRecentRow = entry.source === "recent";
-
-            return (
-              <li key={entry.key} role="presentation">
-                <div
-                  className={cn(
-                    "flex w-full items-start gap-2 px-3 py-2 text-left transition-colors",
-                    index === highlight && (isFavoriteRow || isRecentRow ? "bg-amber-500/10" : "bg-sky-500/10")
-                  )}
-                  onMouseEnter={() => setHighlight(index)}
-                >
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={index === highlight}
-                    onClick={() => commitPayload(payload)}
-                    className="min-w-0 flex-1 text-left"
-                  >
-                    <p className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900">
-                      {isFavoriteRow ? (
-                        <Star className="h-3 w-3 fill-current text-amber-500" aria-hidden />
-                      ) : null}
-                      {isRecentRow ? <Clock className="h-3 w-3 text-slate-500" aria-hidden /> : null}
-                      {payload.name}
-                    </p>
-                    {isFavoriteRow ? (
-                      <p className="mt-0.5 text-xs text-amber-800/80">Favorito</p>
-                    ) : null}
-                    {isRecentRow ? (
-                      <p className="mt-0.5 text-xs text-slate-500">Usado recientemente</p>
-                    ) : null}
-                    {entry.source === "catalog" ? (
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        {payload.cie10_code ? `CIE-10: ${payload.cie10_code}` : "Sin CIE-10"}
-                        {payload.snomed_code ? ` · SNOMED: ${payload.snomed_code}` : ""}
-                      </p>
-                    ) : null}
-                  </button>
-                  {favorites ? (
-                    <FavoriteStarButton
-                      active={starred}
-                      label={payload.name}
-                      onToggle={() => void favorites.toggleDiagnosisFavorite(payload)}
-                    />
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
+          {listItems.map((entry, index) => (
+            <DiagnosisAutocompleteOption
+              key={entry.key}
+              entry={entry}
+              highlighted={index === highlight}
+              onHighlight={() => setHighlight(index)}
+              favorites={favorites}
+              onPick={commitPayload}
+            />
+          ))}
         </ul>
       ) : null}
 
