@@ -19,9 +19,8 @@ import { Suspense } from "react";
 
 import {
   DRFLOW_SUPPORT_URL,
-  formatPlanPriceArs,
+  formatLowestPublicPlanPriceArs,
   formatWhatsAppDisplay,
-  getPublicBillingPlans,
   getSalesContactEmail,
   getSalesWhatsAppPhone,
   TRIAL_DAYS_INCLUDED,
@@ -44,13 +43,9 @@ import { buildWhatsAppUrl } from "@/shared/utils/whatsapp";
 
 import { ButtonLink } from "@/components/ui/button";
 
-const LOWEST_PLAN_PRICE_ARS = Math.min(
-  ...getPublicBillingPlans().map((plan) => plan.priceArsMonthly ?? Number.POSITIVE_INFINITY)
-);
-
 const STATS = [
   { value: `${TRIAL_DAYS_INCLUDED} días`, label: "Prueba gratis", suffix: "" },
-  { value: "3", label: "Planes", suffix: `desde ${formatPlanPriceArs(LOWEST_PLAN_PRICE_ARS)}` },
+  { value: "3", label: "Planes", suffix: `desde ${formatLowestPublicPlanPriceArs()}` },
   { value: "PAMI", label: "Órdenes y recetas", suffix: "integradas" },
   { value: "24/7", label: "Soporte online", suffix: "soporte.opusorg.com.ar" },
 ] as const;
@@ -126,7 +121,6 @@ const AI_FEATURES = [
   { title: "Guía farmacológica", desc: "Búsqueda por patología o síntoma con vademécum integrado." },
   { title: "Sugerencia diagnóstica", desc: "Basado en síntomas y antecedentes, sugiere posibles diagnósticos (CIE-10)." },
 ] as const;
-
 const SECURITY = [
   { icon: Lock, title: "Cifrado en tránsito", desc: "TLS 1.3 para todas las comunicaciones con la plataforma." },
   { icon: Globe, title: "Infraestructura", desc: "Supabase con backups automáticos y escalabilidad cloud." },
