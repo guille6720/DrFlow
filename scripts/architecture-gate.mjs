@@ -22,12 +22,10 @@ const COMPONENT_SIZE_CAPS = new Map([
   ["src/core/components/superadmin/manual/manual-section-bodies.tsx", 410],
   ["src/features/agenda/components/agenda/calendar-grid.tsx", 411],
   ["src/features/configuracion/components/configuracion/clinic-plan-panel.tsx", 353],
-  ["src/features/historias/components/consultas/drapp-consulta-workspace.tsx", 1070],
+  ["src/features/historias/components/consultas/drapp-consulta-workspace.tsx", 462],
   ["src/features/historias/components/historias/clinical-templates-manager.tsx", 411],
   ["src/features/ia/components/clinical-workflow/gemini-workspace.tsx", 501],
   ["src/features/profesionales/components/profesionales/professional-renapdis-section.tsx", 351],
-  ["src/features/recetas/components/recetas/prescription-single-page-form.tsx", 550],
-  ["src/features/recetas/components/recetas/prescription-wizard.tsx", 573],
 ]);
 
 function scanComponents() {

@@ -106,8 +106,14 @@ describe("Phase 17 wiring (static)", () => {
 
   it("wizard requires local/borrador disclaimer acceptance", () => {
     const wizard = read("src/features/recetas/components/recetas/prescription-wizard.tsx");
-    expect(wizard).toMatch(/receta local \/ borrador/i);
-    expect(wizard).toMatch(/no constituye homologación REFEPS/i);
+    const issueStep = read("src/features/recetas/components/recetas/prescription-wizard-step-issue.tsx");
+    // Disclaimer copy lives in the "Emitir" step; the wizard gates save/emit on its acceptance.
+    expect(wizard).toContain("PrescriptionWizardStepIssue");
+    expect(wizard).toMatch(/disabled=\{!disclaimerAccepted\}/);
+    expect(wizard).toMatch(/disabled=\{!disclaimerAccepted \|\| !confirmIssue\}/);
+    expect(issueStep).toMatch(/receta local \/ borrador/i);
+    expect(issueStep).toMatch(/no constituye homologación REFEPS/i);
+    expect(issueStep).toContain("setDisclaimerAccepted");
   });
 
   it("PDF/print embed ARGENTINA_PRESCRIPTION_DISCLAIMER", () => {
