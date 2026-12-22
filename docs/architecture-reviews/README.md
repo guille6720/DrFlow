@@ -48,3 +48,4 @@ What problem / feature drove this change?
 | 008 | Geriatría — auditoría Fase 1 |
 | 009 | Geriatría — entrega staging (productos + módulo) |
 | 010 | Congelamiento de tamaños (ratchet) y división de Turnos |
+| 011 | División del workspace de consulta (DrApp) |
