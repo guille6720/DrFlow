@@ -121,6 +121,12 @@ export function getPublicBillingPlans(): BillingPlan[] {
   return DRFLOW_BILLING_PLANS.filter(isPlanAvailableForPurchase);
 }
 
+/** Precio mensual más bajo entre los planes a la venta, formateado (ej. "$ 25.000"). */
+export function formatLowestPublicPlanPriceArs(): string {
+  const prices = getPublicBillingPlans().map((plan) => plan.priceArsMonthly ?? Number.POSITIVE_INFINITY);
+  return formatPlanPriceArs(Math.min(...prices));
+}
+
 export function getBillingPlan(planId: BillingPlanId): BillingPlan | undefined {
   return DRFLOW_BILLING_PLANS.find((p) => p.id === planId);
 }

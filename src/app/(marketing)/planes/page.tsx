@@ -22,7 +22,7 @@ import { ButtonLink } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Planes y precios | NexClinic",
   description:
-    "Planes NexClinic Essential y Pro. Prueba 14 días gratis. Agenda, HC, recetas PAMI y app paciente.",
+    `Planes NexClinic Essential y Pro. Prueba ${TRIAL_DAYS_INCLUDED} días gratis. Agenda, HC, recetas PAMI y app paciente.`,
   openGraph: {
     title: "Planes NexClinic — Essential y Pro",
     url: `${getPublicSiteUrl()}/planes`,
