@@ -79,7 +79,7 @@ Registrar en hoja de control: clínica, plan, monto, fecha MP, comprobante.
 ### Variables de entorno (Vercel)
 
 ```env
-NEXT_PUBLIC_SALES_EMAIL=ventas@opusorg.com
+NEXT_PUBLIC_SALES_EMAIL=contacto@opusorg.com
 NEXT_PUBLIC_SALES_WHATSAPP=54911XXXXXXXX   # E.164 sin +
 ```
 
