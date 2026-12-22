@@ -176,7 +176,7 @@ export function buildPlanSalesMessage(planId: BillingPlanId, clinicName?: string
 }
 
 export function getSalesContactEmail(): string {
-  return process.env.NEXT_PUBLIC_SALES_EMAIL?.trim() || "ventas@opusorg.com";
+  return process.env.NEXT_PUBLIC_SALES_EMAIL?.trim() || "contacto@opusorg.com";
 }
 
 export function getSalesWhatsAppPhone(): string | null {
