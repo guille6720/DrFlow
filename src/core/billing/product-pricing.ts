@@ -80,14 +80,14 @@ export function formatProductPriceArs(amount: number): string {
 
 export function getGeriatricsDemoMessage(): string {
   return (
-    "Hola, quiero solicitar una demo del módulo Geriatría de DrFlow " +
+    "Hola, quiero solicitar una demo del módulo Geriatría de NexClinic " +
     `(promo ${formatProductPriceArs(59_000)}/mes × 6 meses, luego ${formatProductPriceArs(79_000)}/mes, hasta 30 residentes).`
   );
 }
 
 export function getClinicGeriatricsBundleDemoMessage(): string {
   return (
-    "Hola, quiero información sobre Clínica + Geriatría de DrFlow " +
+    "Hola, quiero información sobre Clínica + Geriatría de NexClinic " +
     `(${formatProductPriceArs(99_000)}/mes).`
   );
 }

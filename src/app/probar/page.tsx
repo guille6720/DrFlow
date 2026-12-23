@@ -18,11 +18,11 @@ import { ButtonLink } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: `Probar NexClinic ${TRIAL_PROMO_DAYS} días gratis | Consultorio`,
   description:
-    `Probá NexClinic gratis durante ${TRIAL_PROMO_DAYS} días: agenda, historia clínica, recetas, PAMI y app para pacientes.`,
+    `Probá NexClinic gratis durante ${TRIAL_PROMO_DAYS} días: agenda, historia clínica, PAMI y app para pacientes.`,
   openGraph: {
     title: `Probar NexClinic ${TRIAL_PROMO_DAYS} días gratis`,
     description:
-      "Software para consultorios argentinos. Agenda, HC, recetas y app del paciente.",
+      "Software para consultorios argentinos. Agenda, HC, PAMI y app del paciente.",
     url: `${getPublicSiteUrl()}/probar`,
     siteName: "NexClinic",
     locale: "es_AR",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `Probar NexClinic ${TRIAL_PROMO_DAYS} días gratis`,
-    description: `Agenda, HC, recetas y app del paciente — ${TRIAL_PROMO_DAYS} días gratis.`,
+    description: `Agenda, HC, PAMI y app del paciente — ${TRIAL_PROMO_DAYS} días gratis.`,
     images: ["/og-image.png"],
   },
 };
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 const BENEFITS = [
   { icon: Calendar, text: "Agenda del día y turnos online" },
   { icon: Stethoscope, text: "Historia clínica con timer de consulta" },
-  { icon: Pill, text: "Recetas, farmacología y guía PAMI" },
+  { icon: Pill, text: "Farmacología, guía PAMI y acceso a recetas para el profesional" },
   { icon: Smartphone, text: "App para que el paciente pida turno" },
   { icon: ClipboardPlus, text: "Registro de atenciones por cobertura" },
 ];
@@ -70,13 +70,13 @@ export default function ProbarPage() {
           <span className="text-blue-700">gratis por {TRIAL_PROMO_DAYS} días</span>
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-center text-base text-slate-600 sm:text-lg">
-          Agenda, historia clínica, recetas y app para pacientes — pensado para médicos
+          Agenda, historia clínica y app para pacientes — pensado para médicos
           en Argentina (PAMI y obras sociales). Sin tarjeta para empezar.
         </p>
 
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <ButtonLink
-            href="/register?trial=14&utm_source=whatsapp&utm_medium=invite"
+            href="/register?trial=10&utm_source=whatsapp&utm_medium=invite"
             size="lg"
             className="w-full min-w-[240px] sm:w-auto"
           >
@@ -109,7 +109,7 @@ export default function ProbarPage() {
           <ol className="mt-3 list-decimal space-y-1 pl-5">
             <li>Registrate y creá tu consultorio.</li>
             <li>En Configuración → cargá pacientes demo (opcional).</li>
-            <li>Probá agenda → consulta → receta durante {TRIAL_PROMO_DAYS} días.</li>
+            <li>Probá agenda, consulta e historia clínica durante {TRIAL_PROMO_DAYS} días.</li>
           </ol>
         </div>
 

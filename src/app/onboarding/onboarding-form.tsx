@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { DrFlowLogo } from "@/core/components/brand/drflow-logo";
 import { LegalAcceptanceCheckbox } from "@/core/components/legal/legal-consent-fields";
 import { DoctorSetupFields } from "@/core/components/onboarding/doctor-setup-fields";
+import { measureEvent } from "@/core/measurement/measurement";
 import { parseDoctorSetupFromForm, validateDoctorSetup } from "@/core/validations/doctor-setup";
 import { normalizeSlug, zodFieldErrors } from "@/core/validations/form-errors";
 import { setupClinicSchema } from "@/core/validations/schemas";
@@ -75,6 +76,7 @@ export function OnboardingForm({ userEmail, userName, trialDays }: OnboardingFor
       }
 
       if (result.success && result.redirectTo) {
+        measureEvent("alta_prueba");
         router.push(result.redirectTo);
         return;
       }

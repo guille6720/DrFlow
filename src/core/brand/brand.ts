@@ -12,7 +12,7 @@ export const BRAND_SEO_DESCRIPTION =
   "Software de gestión para clínicas y profesionales de la salud.";
 
 export const BRAND_OG_DESCRIPTION =
-  "Agenda, pacientes, historia clínica, recetas y app para pacientes. Pensado para médicos en Argentina.";
+  "Agenda, pacientes, historia clínica, órdenes PAMI y app para pacientes. Pensado para médicos en Argentina.";
 
 /** Canonical production hostname (OpusOrg subdomain). Staging may still use Vercel preview. */
 export const BRAND_CANONICAL_HOST = "nexclinic.opusorg.com";

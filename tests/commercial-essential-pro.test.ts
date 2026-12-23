@@ -44,9 +44,9 @@ describe("commercial Essential/Pro catalog", () => {
     expect(isPlanAvailableForPurchase(getBillingPlan("solo")!)).toBe(false);
   });
 
-  it("trial is 14 days", () => {
-    expect(TRIAL_DAYS_INCLUDED).toBe(14);
-    expect(TRIAL_PROMO_DAYS).toBe(14);
+  it("trial is 10 days", () => {
+    expect(TRIAL_DAYS_INCLUDED).toBe(10);
+    expect(TRIAL_PROMO_DAYS).toBe(10);
   });
 });
 

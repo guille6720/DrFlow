@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { logClientError } from "@/core/errors";
+import { measureEvent } from "@/core/measurement/measurement";
 import { parseTrialDays, TRIAL_PROMO_DAYS } from "@/core/trial/clinic-trial";
 import { parseDoctorSetupFromForm, validateDoctorSetup } from "@/core/validations/doctor-setup";
 import { normalizeSlug, zodFieldErrors } from "@/core/validations/form-errors";
@@ -63,8 +64,7 @@ export function useRegisterClinicForm() {
         email: String(formData.get("email") ?? "").trim(),
         password: String(formData.get("password") ?? ""),
       });
-    if (!parsed.success) return zodFieldErrors(parsed.error);
-    return null;
+    return parsed.success ? null : zodFieldErrors(parsed.error);
   }
 
   function validateClient(form: HTMLFormElement): Record<string, string> | null {
@@ -150,8 +150,8 @@ export function useRegisterClinicForm() {
         return;
       }
       if (result.success && result.redirectTo) {
-        router.push(result.redirectTo);
-        return;
+        measureEvent("alta_prueba");
+        return router.push(result.redirectTo);
       }
       setFormError("No se pudo completar el registro. Si ya te registraste, probá iniciar sesión.");
     } catch (err) {

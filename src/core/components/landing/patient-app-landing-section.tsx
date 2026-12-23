@@ -27,8 +27,8 @@ export function PatientAppLandingSection() {
               Versión reducida para tus pacientes
             </h2>
             <p className="mt-4 text-slate-600">
-              Instalable en el celular (PWA). Tus pacientes pueden pedir turno, solicitar recetas
-              por WhatsApp o usar el formulario web — con el mismo logo NexClinic.
+              Instalable en el celular (PWA). Tus pacientes pueden pedir turno, pedir la renovación
+              de una receta por WhatsApp o usar el formulario web — con el mismo logo NexClinic.
             </p>
             <ul className="mt-6 space-y-3 text-sm text-slate-700">
               <li className="flex items-center gap-2">
@@ -37,7 +37,7 @@ export function PatientAppLandingSection() {
               </li>
               <li className="flex items-center gap-2">
                 <Pill className="h-5 w-5 text-blue-600" />
-                Solicitud de recetas / renovación
+                Pedido de renovación de recetas al profesional
               </li>
               <li className="flex items-center gap-2">
                 <MessageCircle className="h-5 w-5 text-[#25D366]" />

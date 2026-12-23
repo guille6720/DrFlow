@@ -22,7 +22,7 @@ import { ButtonLink } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Planes y precios | NexClinic",
   description:
-    `Planes NexClinic Essential y Pro. Prueba ${TRIAL_DAYS_INCLUDED} días gratis. Agenda, HC, recetas PAMI y app paciente.`,
+    `Planes NexClinic Essential y Pro. Prueba ${TRIAL_DAYS_INCLUDED} días gratis. Agenda, HC, órdenes PAMI y app paciente.`,
   openGraph: {
     title: "Planes NexClinic — Essential y Pro",
     url: `${getPublicSiteUrl()}/planes`,
@@ -52,7 +52,7 @@ export default async function PlanesPage({
       <MarketingHeader />
       <main className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
         <div className="mb-10 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/register?trial=14" size="lg">
+          <ButtonLink href="/register?trial=10" size="lg">
             Empezar prueba gratis
           </ButtonLink>
           <ButtonLink href={`mailto:${salesEmail}?subject=Consulta%20planes%20NexClinic`} variant="outline" size="lg">

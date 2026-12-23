@@ -8,6 +8,7 @@ import {
   getSalesWhatsAppPhone,
 } from "@/core/billing/plans";
 import { DrFlowLogo } from "@/core/components/brand/drflow-logo";
+import { CookiePreferencesButton } from "@/core/components/landing/measurement-consent";
 
 import { buildWhatsAppUrl } from "@/shared/utils/whatsapp";
 
@@ -46,7 +47,7 @@ export function MarketingFooter() {
               </li>
               <li>
                 <Link href="/#funcionalidades" className="hover:text-teal-300">
-                  Recetas y órdenes PAMI
+                  Órdenes PAMI y acceso a recetas
                 </Link>
               </li>
               <li>
@@ -114,6 +115,9 @@ export function MarketingFooter() {
                 <Link href="/privacidad" className="hover:text-teal-300">
                   Política de privacidad
                 </Link>
+              </li>
+              <li>
+                <CookiePreferencesButton className="hover:text-teal-300" />
               </li>
               <li>
                 <span className="text-slate-400">Ley 26.529 · Ley 25.326</span>

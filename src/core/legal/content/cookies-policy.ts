@@ -46,6 +46,10 @@ export const cookiesPolicyDocument: LegalDocument = {
           type: "p",
           text: "Podrán utilizarse para obtener información estadística sobre el uso de la plataforma, incluyendo páginas visitadas, tiempo de permanencia, errores de funcionamiento y rendimiento general del sistema. La información recopilada se utiliza para mejorar NexClinic y no tiene por finalidad identificar personalmente al usuario.",
         },
+        {
+          type: "p",
+          text: "En las páginas públicas y de registro, NexClinic usa Google Analytics solo si el visitante lo acepta en el aviso de cookies. No se usa dentro de la plataforma, en el portal de pacientes ni en la reserva de turnos, y no recibe datos de pacientes. La elección se guarda durante 180 días y se puede cambiar desde “Preferencias de cookies”, en el pie de la página de inicio.",
+        },
         { type: "h4", text: "Cookies de seguridad" },
         {
           type: "p",

@@ -6,7 +6,6 @@ import {
   Globe,
   Lock,
   MessageCircle,
-  Quote,
   Shield,
   Sparkles,
   Stethoscope,
@@ -46,7 +45,7 @@ import { ButtonLink } from "@/components/ui/button";
 const STATS = [
   { value: `${TRIAL_DAYS_INCLUDED} días`, label: "Prueba gratis", suffix: "" },
   { value: "3", label: "Planes", suffix: `desde ${formatLowestPublicPlanPriceArs()}` },
-  { value: "PAMI", label: "Órdenes y recetas", suffix: "integradas" },
+  { value: "PAMI", label: "Órdenes médicas", suffix: "integradas" },
   { value: "24/7", label: "Soporte online", suffix: "soporte.opusorg.com.ar" },
 ] as const;
 
@@ -54,7 +53,7 @@ const BENEFITS = [
   {
     icon: Zap,
     title: "Rapidez extrema",
-    desc: "Complete historias clínicas y emita recetas en segundos, sin fricción entre módulos.",
+    desc: "Complete historias clínicas y consulte la agenda en segundos, sin fricción entre módulos.",
   },
   {
     icon: Brain,
@@ -102,11 +101,11 @@ const FEATURE_BLOCKS = [
   },
   {
     id: "recetas",
-    badge: "Recetas digitales y PAMI",
-    title: "Prescripciones y órdenes integradas.",
-    desc: "Recetas Ley 25.649, vademécum, guía por síntomas y órdenes médicas PAMI en el mismo circuito clínico.",
+    badge: "Recetas y órdenes PAMI",
+    title: "Acceso directo a recetas para el profesional.",
+    desc: "El profesional encuentra el acceso a recetas al iniciar sesión, junto con el vademécum, la guía por síntomas y las órdenes médicas PAMI.",
     bullets: [
-      "Compartir receta por WhatsApp o PDF.",
+      "Acceso a recetas solo con la sesión del profesional.",
       "Farmacología por CIE-10 y síntomas.",
       "Órdenes médicas con vista previa e impresión.",
     ],
@@ -128,30 +127,6 @@ const SECURITY = [
   { icon: Shield, title: "Cumplimiento", desc: "Arquitectura alineada a Ley 25.326 y buenas prácticas en salud." },
 ] as const;
 
-const TESTIMONIALS = [
-  {
-    initials: "LF",
-    quote:
-      "Desde que implementamos NexClinic redujimos el tiempo administrativo. La interfaz es tan intuitiva que el equipo se adaptó en un día.",
-    name: "Dra. Laura Fernández",
-    role: "Directora Médica, Centro Médico Horizonte",
-  },
-  {
-    initials: "ML",
-    quote:
-      "La integración de IA nos permite terminar las historias clínicas mucho más rápido. Es como tener un asistente sentado a mi lado.",
-    name: "Dr. Martín López",
-    role: "Traumatólogo, Consultorio Privado",
-  },
-  {
-    initials: "SR",
-    quote:
-      "La agenda inteligente redujo casi por completo las ausencias. Los pacientes valoran los recordatorios por WhatsApp.",
-    name: "Clínica San Rafael",
-    role: "Gestión Administrativa",
-  },
-] as const;
-
 const FAQ = [
   {
     q: "¿Puedo probar antes de contratar?",
@@ -163,7 +138,7 @@ const FAQ = [
   },
   {
     q: "¿Incluye receta electrónica REFEPS?",
-    a: "NexClinic emite recetas locales Ley 25.649. Incluye adapter REFEPS/RENaPDiS (sandbox o API); la homologación MSN del consultorio sigue siendo requisito legal.",
+    a: "No como plataforma homologada. El profesional tiene un acceso directo a recetas locales cuando inicia sesión; la homologación MSN sigue siendo requisito legal.",
   },
   {
     q: "¿Dónde obtengo soporte técnico?",
@@ -217,7 +192,7 @@ export function DrFlowHomeLanding() {
                 </span>
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
-                Agenda, historia clínica, recetas y seguimiento operativo para consultorios y clínicas.
+                Agenda, historia clínica, órdenes PAMI y seguimiento operativo para consultorios y clínicas.
                 Diseñado para médico de cabecera y equipos multidisciplinarios.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -414,43 +389,6 @@ export function DrFlowHomeLanding() {
                 </article>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Testimonials */}
-        <section className="border-y border-slate-200 bg-slate-50 py-20">
-          <div className="mx-auto max-w-6xl px-4">
-            <div className="text-center">
-              <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">
-                Confiado por profesionales de la salud
-              </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-slate-600">
-                Médicos y clínicas que modernizaron su gestión diaria con NexClinic.
-              </p>
-            </div>
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              {TESTIMONIALS.map((t) => (
-                <article
-                  key={t.initials}
-                  className="flex flex-col rounded-2xl border border-white bg-white p-6 shadow-sm"
-                >
-                  <Quote className="h-8 w-8 text-teal-500/40" />
-                  <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</p>
-                  <div className="mt-6 flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full drflow-accent-fill text-sm font-bold text-white">
-                      {t.initials}
-                    </span>
-                    <div>
-                      <p className="font-semibold text-slate-900">{t.name}</p>
-                      <p className="text-xs text-slate-500">{t.role}</p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-            <p className="mt-8 text-center text-xs text-slate-500">
-              * Testimonios ilustrativos de casos de uso reales de la plataforma.
-            </p>
           </div>
         </section>
 

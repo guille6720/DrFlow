@@ -468,7 +468,7 @@ export const QA_FUNCTIONAL_MODULES: QaFunctionalModule[] = [
       {
         layerId: "business",
         layerLabel: QA_LAYER_LABELS.business,
-        what: "Planes SaaS, trial 14 días, caja consultorio (lab) y contacto comercial WhatsApp.",
+        what: "Planes SaaS, trial 10 días, caja consultorio (lab) y contacto comercial WhatsApp.",
         inputs: "trial_ends_at, planId, FormData cobro caja.",
         outputs: "Bloqueo trial expirado, mensajes ventas, filas cash.",
         files: [

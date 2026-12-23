@@ -127,7 +127,7 @@ export function PlansPricingSection({
                   {available ? "Activar por WhatsApp" : "Consultar disponibilidad"}
                 </a>
                 {available ? (
-                  <ButtonLink href="/register?trial=14" variant="outline" className="w-full">
+                  <ButtonLink href="/register?trial=10" variant="outline" className="w-full">
                     Probar {TRIAL_DAYS_INCLUDED} días gratis
                   </ButtonLink>
                 ) : (

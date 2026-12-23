@@ -38,7 +38,7 @@ export const DRFLOW_BILLING_PLANS: BillingPlan[] = [
     professionalsIncluded: "1 profesional",
     highlights: [
       "Agenda, pacientes e historia clínica",
-      "Recetas y órdenes",
+      "Acceso a recetas y órdenes",
       "5 GB de almacenamiento",
       "Pacientes ilimitados",
       "Soporte por email",
@@ -98,7 +98,7 @@ export const DRFLOW_BILLING_PLANS: BillingPlan[] = [
 ];
 
 /** Trial gratuito cardless (marketing + enforcement). */
-export const TRIAL_DAYS_INCLUDED = 14;
+export const TRIAL_DAYS_INCLUDED = 10;
 
 export function formatPlanPriceArs(amount: number): string {
   return new Intl.NumberFormat("es-AR", {
@@ -182,7 +182,7 @@ export function getSalesContactEmail(): string {
 export function getSalesWhatsAppPhone(): string | null {
   const raw = process.env.NEXT_PUBLIC_SALES_WHATSAPP?.trim();
   if (raw) return raw;
-  return "5491152591607";
+  return "5491154248796";
 }
 
 export const DRFLOW_SUPPORT_URL = "https://soporte.opusorg.com.ar";
