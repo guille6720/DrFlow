@@ -4,7 +4,16 @@ import { SECURITY_RESPONSE_HEADERS } from "./src/core/security/response-headers"
 const STATIC_ASSET_CACHE = "public, max-age=31536000, immutable";
 const SW_CACHE = "public, max-age=0, must-revalidate";
 
+/** Flujo de Google Analytics de opusorg.com y sus subdominios. Es público: se ve en el navegador. */
+const PRODUCTION_GA_MEASUREMENT_ID = "G-VC5MZ2BH77";
+
 const nextConfig: NextConfig = {
+  env: {
+    // Solo mide la web publicada: las vistas previas, CI y el entorno local quedan apagados.
+    NEXT_PUBLIC_GA_MEASUREMENT_ID:
+      process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+      (process.env.VERCEL_ENV === "production" ? PRODUCTION_GA_MEASUREMENT_ID : ""),
+  },
   // Solo para imagen Docker; Vercel no debe usar standalone.
   ...(process.env.DOCKER_BUILD === "true" ? { output: "standalone" as const } : {}),
   reactCompiler: true,
