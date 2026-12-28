@@ -2754,6 +2754,79 @@ export type Database = {
           },
         ]
       }
+      medical_order_followups: {
+        Row: {
+          clinic_id: string
+          close_reason: string | null
+          closed_at: string | null
+          control_invited_at: string | null
+          created_at: string
+          due_date: string
+          last_reminder_at: string | null
+          order_id: string
+          received_at: string | null
+          reminder_count: number
+          reviewed_at: string | null
+          status: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          clinic_id: string
+          close_reason?: string | null
+          closed_at?: string | null
+          control_invited_at?: string | null
+          created_at?: string
+          due_date: string
+          last_reminder_at?: string | null
+          order_id: string
+          received_at?: string | null
+          reminder_count?: number
+          reviewed_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          clinic_id?: string
+          close_reason?: string | null
+          closed_at?: string | null
+          control_invited_at?: string | null
+          created_at?: string
+          due_date?: string
+          last_reminder_at?: string | null
+          order_id?: string
+          received_at?: string | null
+          reminder_count?: number
+          reviewed_at?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_order_followups_clinic_id_fkey"
+            columns: ["clinic_id"]
+            isOneToOne: false
+            referencedRelation: "clinics"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medical_order_followups_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "medical_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medical_order_followups_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medical_orders: {
         Row: {
           clinic_id: string

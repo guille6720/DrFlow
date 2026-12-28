@@ -70,6 +70,7 @@ const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
   "/historias": FileText,
   "/datos": ArrowDownUp,
   "/recetas": ScrollText,
+  "/estudios-pedidos": ClipboardList,
   "/herramientas/farmacologia": Pill,
   "/guia-pami": HeartPulse,
   "/pami/planillas": ClipboardList,

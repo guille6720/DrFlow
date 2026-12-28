@@ -72,6 +72,12 @@ export const FEATURE_NAV_ENTRIES: FeatureNavEntry[] = [
         permission: "editClinicalRecords",
       },
       {
+        featureId: "recetas",
+        href: "/estudios-pedidos",
+        label: "Estudios pedidos",
+        permission: "issuePrescriptions",
+      },
+      {
         featureId: "profesionales",
         href: "/ingreso-profesionales",
         label: "Equipo",

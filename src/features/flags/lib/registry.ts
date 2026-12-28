@@ -11,7 +11,8 @@ export type FeatureFlagId =
   | "admin_ops_assistant"
   | "clinical_research_protocols"
   | "patient_audit_tab"
-  | "public_booking_online";
+  | "public_booking_online"
+  | "study_followup";
 
 export type FeatureFlagCategory = "ux" | "clinical" | "agenda" | "compliance";
 
@@ -101,6 +102,14 @@ export const FEATURE_FLAG_REGISTRY: FeatureFlagDefinition[] = [
     defaultEnabled: true,
     requiresPlugin: "portal",
   },
+  {
+    id: "study_followup",
+    label: "Seguimiento de estudios",
+    description:
+      "Bandeja con los estudios pedidos que todavía no volvieron, para revisar y para avisarle al paciente.",
+    category: "clinical",
+    defaultEnabled: false,
+  },
 ];
 
 const FLAG_MAP = new Map(FEATURE_FLAG_REGISTRY.map((f) => [f.id, f]));
@@ -117,4 +126,5 @@ export function listFeatureFlags(): FeatureFlagDefinition[] {
 
 export const NAV_FLAG_BY_HREF: Partial<Record<string, FeatureFlagId>> = {
   "/recordatorios": "recordatorios",
+  "/estudios-pedidos": "study_followup",
 };
