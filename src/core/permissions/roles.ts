@@ -114,6 +114,7 @@ export function canAccessRoute(
     "/reportes": "viewReports",
     "/historias": "viewClinicalRecords",
     "/recetas": "issuePrescriptions",
+    "/estudios-pedidos": "issuePrescriptions",
     "/herramientas": "viewPharmacology",
     "/caja": "manageCashRegister",
     "/facturacion/liquidacion": "manageCashRegister",

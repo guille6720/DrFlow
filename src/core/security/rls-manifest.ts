@@ -109,6 +109,7 @@ export const TABLES_REQUIRING_RLS = [
   "clinic_plan_recommendations",
   "commercial_usage_thresholds",
   "privacy_rights_requests",
+  "medical_order_followups",
 ] as const;
 
 /** RPC SECURITY DEFINER que deben acotar tenant (nombre → migración de referencia). */

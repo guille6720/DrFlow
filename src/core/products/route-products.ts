@@ -16,6 +16,7 @@ export const CLINIC_PRODUCT_ROUTE_PREFIXES = [
   "/pami",
   "/guia-pami",
   "/recetas",
+  "/estudios-pedidos",
   "/plantillas",
   "/plantillas-recetas",
   "/recordatorios",
